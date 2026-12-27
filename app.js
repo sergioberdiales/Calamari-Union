@@ -35,7 +35,7 @@ const selected=album.find(x=>x.id===params.get('tema'))?.id||pilot
 const first=selected===pilot
 const rotation=selected==='trayectoria-de-rotacion'
 const folder=first?'':'audio/'+selected+'/'
-const song=await fetch(folder+'tema.json?v=13').then(r=>r.json())
+const song=await fetch(folder+'tema.json?v=14').then(r=>r.json())
 function link(id,view){
  if(id===selected)return '#'+view
  return location.pathname+(id===pilot?'':'?tema='+id)+'#'+view
@@ -310,14 +310,14 @@ if(song.discChords){
  reading.innerHTML='<summary>Cómo se sacaron los acordes</summary><p class="hint">Partimos de una estimación con IA y completamos la transcripción con una revisión humana.</p>'
  if(rotation){
   note.textContent='Dos compases por acorde · 4/4 · unos 110 pulsos por minuto. En la introducción puedes practicar los adornos de la segunda cuerda.'
-  reading.querySelector('p').textContent='Estimación con IA a partir de la mezcla y las pistas separadas. Los acordes recogen la base para cantar. Las notas del bajo son una propuesta de acompañamiento. Pendiente de revisión por el grupo.'
+  reading.querySelector('p').textContent='Estimación con IA a partir de la mezcla y las pistas separadas. Los acordes sirven para acompañar la voz con la guitarra. Pendiente de revisión por el grupo.'
  }
  $('#lyrics').after(reading)
  const jumps=document.createElement('div')
  jumps.className='chorusJumps'
  controls.after(note,jumps)
  song.discChords.forEach((part,i)=>{
-  if(!part.bass||part.jump===false)return
+  if(!(part.jump??part.bass))return
   const playPart=document.createElement('button')
   playPart.append(part.name.replace(/ · A$/,'')+' · '+fmt(+blocks[i].dataset.time))
   playPart.insertAdjacentHTML('afterbegin',icon('play',14))
@@ -387,7 +387,7 @@ if(song.discChords){
    }
    if(visible&&part.bass){
     const panel=span('bassGuide')
-    panel.append(span('partName',rotation?'Bajo · fundamentales':'Bajo · notas principales'))
+    panel.append(span('partName','Bajo · notas principales'))
     const events=part.bass.flat()
     let n=0
     part.bass.forEach((line,j)=>{
