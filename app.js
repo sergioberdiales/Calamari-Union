@@ -34,7 +34,7 @@ const pilot='habitacion-210'
 const selected=album.find(x=>x.id===params.get('tema'))?.id||pilot
 const first=selected===pilot
 const folder=first?'':'audio/'+selected+'/'
-const song=await fetch(folder+'tema.json?v=8').then(r=>r.json())
+const song=await fetch(folder+'tema.json?v=9').then(r=>r.json())
 function link(id,view){
  if(id===selected)return '#'+view
  return location.pathname+(id===pilot?'':'?tema='+id)+'#'+view
@@ -303,7 +303,7 @@ if(song.chords){
  $('#lyrics').before(controls,note)
  const reading=document.createElement('p')
  reading.className='hint discReading'
- if(first)reading.textContent='En el preestribillo se oye un re agudo sobre el si, por eso proponemos Si menor (Bm). En la estrofa y el estribillo toca Si5 (B5). La tercera no se distingue con seguridad.'
+ if(first)reading.textContent='En los estribillos, Sergio recuerda tocar su parte en quintas, probablemente doblando la fundamental a la octava durante toda la vuelta. En el preestribillo proponemos Si menor (Bm) por el re agudo que se oye sobre el si.'
  const jumps=document.createElement('div')
  jumps.className='chorusJumps'
  note.after(reading,jumps)
@@ -334,7 +334,7 @@ if(song.chords){
   notation.textContent=latin?'Usar A B C':'Usar Do Re Mi'
   note.textContent='Acompañamiento sencillo estimado con IA. Los cambios son aproximados.'
   if(first)note.textContent+=' Mantén cada acorde cuatro pulsos. En el estribillo toca Re antes de cantar. Si5 (B5) se toca con si y fa♯, sin tercera.'
-  if(detailed)note.textContent='Transcripción estimada con IA. El acorde se ilumina al sonar. El 5 indica una quinta sin tercera y el signo ? señala un paso dudoso.'
+  if(detailed)note.textContent='Cifrado estimado con IA y corregido por Sergio en los estribillos. Los tiempos y el bajo son aproximados. El 5 indica una quinta sin tercera y el signo ? señala un paso dudoso.'
   $('#lyrics').classList.toggle('withChords',visible)
   $('#lyrics').classList.toggle('discView',detailed)
   const chords=[],bass=[]
