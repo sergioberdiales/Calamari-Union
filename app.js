@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
 const paths={
+ note:"M4 20L5 15L17 3Q19 1 21 3T21 7L9 19ZM15 5L19 9M4 21H20",
  play:'M6 3L21 12L6 21Z',pause:'M5 4H10V20H5ZM14 4H19V20H14Z',
  prev:'M4 5H6V19H4ZM20 5L8 12L20 19Z',next:'M20 5H18V19H20ZM4 5L16 12L4 19Z',
  sound:'M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q25 12 19 19',
@@ -244,3 +245,97 @@ function tick(){
 window.addEventListener('resize',draw)
 setInterval(tick,70)
 draw()
+
+// El borrador es local. Solo el usuario puede enviar la propuesta desde GitHub.
+const repo='sergioberdiales/Calamari-Union', github='https://github.com/'+repo
+const key='habitacion-210-nota-v1'
+const kind=$('#kind'),author=$('#author'),message=$('#message'),feedback=$('#feedback')
+let mark=null
+function formatMark(t){return fmt(t)+'.'+Math.floor(t*10+1e-6)%10}
+function showMark(){
+ $('#mark').textContent=mark===null?'Usar el momento actual':formatMark(mark)+' · Actualizar marca'
+ $('#clearMark').hidden=mark===null
+}
+function save(){
+ showMark()
+ feedback.textContent=''
+ try{localStorage.setItem(key,JSON.stringify({kind:kind.value,author:author.value,message:message.value,mark}))}
+ catch{feedback.textContent='Este navegador no permite guardar el borrador.'}
+}
+try{
+ const draft=JSON.parse(localStorage.getItem(key))
+ if(draft){
+  kind.value=draft.kind;author.value=draft.author;message.value=draft.message
+  mark=draft.mark;showMark()
+ }
+}catch{}
+$('#write').oninput=save
+$('#mark').onclick=()=>{mark=Math.floor(time()*10)/10;save()}
+$('#clearMark').onclick=()=>{mark=null;save()}
+function content(){
+ const url=new URL(location.pathname,location.origin)
+ if(mark!==null)url.searchParams.set('t',mark)
+ return [author.value.trim()?'Firma · '+author.value.trim():'',message.value.trim(),
+         (mark===null?'Canción':formatMark(mark))+' · '+url.href].filter(Boolean).join('\n\n')
+}
+function title(){return '[Habitación 210] '+kind.value+(mark===null?'':' · '+formatMark(mark))}
+function valid(){
+ message.setCustomValidity(message.value.trim()?'':'Escribe una nota antes de compartirla.')
+ return message.reportValidity()
+}
+message.oninput=()=>message.setCustomValidity('')
+$('#write').onsubmit=e=>{
+ e.preventDefault()
+ if(!valid())return
+ const params=new URLSearchParams({title:title(),body:content()})
+ window.open(github+'/issues/new?'+params,'_blank','noopener,noreferrer')
+ feedback.textContent='Confirma en GitHub para enviar la propuesta. El borrador sigue aquí.'
+}
+$('#copy').onclick=async()=>{
+ if(!valid())return
+ const text=title()+'\n\n'+content()
+ try{await navigator.clipboard.writeText(text);feedback.textContent='Nota copiada con su enlace.'}
+ catch{window.prompt('Copia la nota',text)}
+}
+function entry(issue){
+ const el=document.createElement('article')
+ el.className='entry'
+ const head=document.createElement('small'),body=document.createElement('p'),link=document.createElement('a')
+ const reviewed=issue.labels.some(l=>l.name==='revisada')
+ head.textContent='@'+issue.user.login+' · '+(reviewed?'Revisada':'Pendiente de revisión')
+ const text=issue.body||''
+ body.textContent=issue.title.replace('[Habitación 210] ','')+'\n'+text.replace(/\n\n[^\n]* · https?:\/\/\S+$/,'').slice(0,1200)
+ el.append(head,body)
+ const match=issue.title.match(/ · (\d+):(\d\d\.\d)$/)
+ if(match){
+  const t=Number(match[1])*60+Number(match[2])
+  if(t<duration){
+   const b=document.createElement('button')
+   b.textContent='Escuchar '+formatMark(t)
+   b.onclick=()=>jump(t,true)
+   el.append(b)
+  }
+ }
+ link.href=github+'/issues/'+issue.number;link.target='_blank';link.rel='noopener'
+ link.textContent='Responder en GitHub ↗'
+ el.append(link)
+ return el
+}
+async function refresh(){
+ const state=$('#noteState')
+ state.textContent='Consultando notas…'
+ $('#reload').disabled=true
+ try{
+  const r=await fetch('https://api.github.com/repos/'+repo+'/issues?state=all&labels=grupo&per_page=100',{credentials:'omit',cache:'no-cache'})
+  if(!r.ok)throw Error()
+  const items=(await r.json()).filter(x=>!x.pull_request&&x.title.startsWith('[Habitación 210]'))
+  $('#entries').replaceChildren(...items.map(entry))
+  state.textContent=items.length?'Notas actualizadas.':'Todavía no hay nuevas notas del grupo.'
+ }catch{state.textContent='No se han podido consultar las notas. Puedes verlas en GitHub.'}
+ finally{$('#reload').disabled=false}
+}
+$('#reload').onclick=refresh
+$('[data-tab=notes]').addEventListener('click',refresh)
+const params=new URLSearchParams(location.search)
+if(params.has('t')&&Number.isFinite(+params.get('t')))jump(+params.get('t'))
+if(location.hash==='#notes'){tab('notes');refresh();$('.tabs').scrollIntoView()}

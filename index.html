@@ -9,7 +9,7 @@
 <meta property="og:image" content="https://sergioberdiales.github.io/Calamari-Union/angers.jpg">
 <meta property="og:description" content="Una canción de Extraños. Escucha las pistas, lee la letra y explora su historia.">
 <title>Habitación 210 · Calamari Union</title>
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=2">
 <body>
 <header><div class="wrap">
 <a class="brand" href="#inicio"><svg width="48" height="38" viewBox="0 0 48 38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"><path d="M3 19v3m6-11v16m6-22v28m6-23v18m6-24v30m6-24v18m6-14v10m6-7v4"/></g></svg>Calamari Union</a>
@@ -40,6 +40,7 @@
 <button data-tab="words" data-i="text">Letra</button>
 <button data-tab="story" data-i="book">Historia</button>
 <button data-tab="analysis" data-i="chart">Análisis</button>
+<button data-tab="notes" data-i="note">Notas<span> del grupo</span></button>
 </div>
 <section id="mix" class="panel">
 <div class="mixhead"><h2>Mesa de mezclas</h2><div class="switch"><button id="original" aria-pressed="true">Original</button><button id="stems" aria-pressed="false">Por pistas</button></div><button id="reset" data-i="reset">Restablecer</button></div>
@@ -61,8 +62,29 @@
 <a href="mapa.png" target="_blank">Ampliar gráfico de niveles y tempo ↗<img src="mapa.png" alt="Caída de intensidad alrededor de 2:14 y pulso variable"></a>
 <h3>Los primeros 16 segundos</h3><p>Basic Pitch detecta un posible Re y Fa sostenido en el primer ataque. Las líneas turquesas son estimaciones, pendientes de verificar con los músicos.</p>
 <a href="inicio.png" target="_blank">Ampliar espectrograma ↗<img src="inicio.png" alt="Espectrogramas de mezcla y guitarras con notas candidatas"></a></article></div></section>
+<section class="panel" id="notes" hidden>
+<h2>Notas del grupo</h2>
+<p>¿Qué recuerdas de este tema? Puedes contar una anécdota, identificar un arreglo o señalar un error del análisis.</p>
+<div class="notebook">
+<form id="write">
+<label>Tipo de nota<select id="kind"><option>Recuerdo</option><option>Arreglo</option><option>Corrección</option><option>Pregunta</option></select></label>
+<label>Firma opcional<input id="author" maxlength="60" placeholder="Tu nombre"></label>
+<div class="moment"><button type="button" id="mark">Usar el momento actual</button><button type="button" id="clearMark" hidden>Quitar marca</button></div>
+<label>Tu nota<textarea id="message" rows="5" required maxlength="800" placeholder="Escribe lo que recuerdas o lo que cambiarías…"></textarea></label>
+<p class="hint">El borrador se guarda en este navegador. Con GitHub puedes revisar la propuesta antes de enviarla. Al enviarla será pública. También puedes copiarla y compartirla por tu cuenta.</p>
+<div class="actions"><button type="submit">Revisar en GitHub ↗</button><button type="button" id="copy">Copiar nota</button></div>
+<p class="hint" id="feedback" role="status"></p>
+</form>
+<div>
+<h3>Cuaderno de escucha</h3>
+<p class="hint">Las propuestas aparecen aquí cuando se identifica al autor como miembro del grupo. Una nota revisada puede seguir siendo un recuerdo personal.</p>
+<div id="entries"></div>
+<article class="entry"><small>Recuerdo · Sergio Berdiales Nortes</small><p>El 210 era el número de mi habitación en la residencia de estudiantes de Angers. No recuerdo con certeza si llevé personalmente la grabación de Camille o si ella la envió.</p><small>Testimonio inicial, editado para el archivo</small></article>
+<div class="actions"><button type="button" id="reload" data-i="reset">Actualizar</button><a href="https://github.com/sergioberdiales/Calamari-Union/issues?q=is%3Aissue" target="_blank" rel="noopener">Ver propuestas ↗</a></div>
+<p id="noteState" role="status" class="hint"></p>
+</div></div></section>
 </main>
 <footer class="wrap">Calamari Union · Gijón, Asturias<span>Archivo musical</span></footer>
 <dialog id="about"><form method="dialog"><button aria-label="Cerrar">×</button></form><div id="bio"><h2>Calamari Union</h2><p>Dos Fender Stratocaster, bajo, batería y una voz. Calamari Union fue un grupo de indie y rock alternativo de Gijón con influencias británicas y estadounidenses.</p><p>Según recuerda Sergio Berdiales Nortes, guitarrista del grupo, <em>Extraños</em> se grabó entre Gijón a finales de 2002 y Cádiz a principios de 2003. Paco Loco produjo el disco y lo mezcló en Cádiz.</p></div><div id="catalog"><h2>Discografía</h2><h3>Extraños</h3><button data-time="0" data-i="play">11 · Habitación 210</button><p class="hint">Primer tema incorporado al archivo.</p></div></dialog>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=2"></script>
 </body></html>
