@@ -34,7 +34,7 @@ const pilot='habitacion-210'
 const selected=album.find(x=>x.id===params.get('tema'))?.id||pilot
 const first=selected===pilot
 const folder=first?'':'audio/'+selected+'/'
-const song=await fetch(folder+'tema.json').then(r=>r.json())
+const song=await fetch(folder+'tema.json?v=6').then(r=>r.json())
 function link(id,view){
  if(id===selected)return '#'+view
  return location.pathname+(id===pilot?'':'?tema='+id)+'#'+view
@@ -74,7 +74,7 @@ if(!first){
  disc.className='record'
  disc.textContent=String(song.track).padStart(2,'0')
  $('.art').append(disc)
- for(const el of all('[data-tab=words],[data-tab=story],#story,#words,#entries + .entry'))el.remove()
+ for(const el of all('[data-tab=story],#story,#entries + .entry'))el.remove()
  $('#analysis h3').textContent='Tramos de práctica'
  $('.analysis article:last-child').innerHTML='<h3>Mediciones del MP3</h3><dl><dt>Duración</dt><dd>'+fmt(Math.round(duration))+'</dd><dt>Audio estéreo</dt><dd>44,1 kHz</dd><dt>Nivel RMS</dt><dd>'+song.rms+' dBFS</dd><dt>Correlación estéreo</dt><dd>'+song.correlation+'</dd><dt>Residuo relativo</dt><dd>'+song.residual+' dB</dd></dl><p>El residuo mide cuánto queda al restar a la mezcla la suma de las seis pistas antes de comprimirlas. Un valor bajo no garantiza que cada instrumento esté bien aislado.</p><p>Los tramos de 20 segundos sirven para ensayar y repetir fragmentos. El último se ajusta al final de la canción.</p>'
 }
@@ -250,7 +250,29 @@ function cue(parent,t,text){
  stamp.textContent=fmt(t);b.dataset.time=t;b.append(stamp,text);$(parent).append(b)
 }
 sections.forEach(([t,text])=>cue('#markers',t,text))
-song.lyrics.forEach((s,i)=>cue('#lyrics',sections[[2,3,4,6,7,8][i]][0],s))
+if(first){
+ song.lyrics.forEach((s,i)=>cue('#lyrics',sections[[2,3,4,6,7,8][i]][0],s))
+}else if(song.lyrics.length){
+ $('#words h2').textContent=song.title
+ $('#words .hint').textContent='Letra del documento «Canciones para Extraños» (2002).'+
+  (selected==='en-el-porche'?' En el documento figura como «Preguntas».':'')
+ const verse=(parent,text)=>{
+  const p=document.createElement('p')
+  p.textContent=text
+  parent.append(p)
+ }
+ for(const stanza of song.lyrics)verse($('#lyrics'),stanza)
+ if(song.variant){
+  const detail=document.createElement('details'),summary=document.createElement('summary')
+  summary.textContent='Ver la estrofa distinta de la segunda versión'
+  detail.append(summary)
+  verse(detail,song.variant)
+  $('#words').append(detail)
+ }
+}else{
+ $('[data-tab=words]').remove()
+ $('#words').remove()
+}
 for(const b of all('[data-time]'))b.onclick=()=>{
  jump(+b.dataset.time,true)
 }

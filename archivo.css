@@ -142,3 +142,7 @@ h2+.jump{margin-top:22px}
 #songtitle{overflow-wrap:anywhere}
 .portlinks{flex-wrap:wrap;row-gap:12px}
 @media(max-width:740px){.art .record{width:135px;margin:auto;font-size:16px}.portlinks{column-gap:14px}.playing span{font-size:13px}}
+#words p:not(.hint){white-space:pre-line;font:clamp(18px,2vw,22px)/1.5 Georgia,serif;margin:0 0 1.3em;overflow-wrap:anywhere}
+#lyrics:has(p){display:block;max-width:48rem}
+#words details{border-top:1px solid var(--line);padding-top:18px}
+#words summary{cursor:pointer;color:var(--red);margin-bottom:18px}
