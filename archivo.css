@@ -147,12 +147,12 @@ h2+.jump{margin-top:22px}
 #words details{border-top:1px solid var(--line);padding-top:18px}
 #words summary{cursor:pointer;color:var(--red);margin-bottom:18px}
 
-.chordControls{display:flex;gap:12px;align-items:center;margin-bottom:12px}
-.chordControls button{border:1px solid var(--line);border-radius:5px;padding:0 14px;font-size:15px;min-height:42px}
+.chordControls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.chordControls button{border:1px solid var(--line);border-radius:5px;padding:0 11px;font-size:15px;min-height:42px}
 .chordControls button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.chordControls button[aria-pressed=true]::before{content:"✓"}
-.chordControls + .hint{max-width:65ch}
-#lyrics .verse,#lyrics .verse span{font:inherit;color:inherit}
+.chordControls + .hint,.discReading{max-width:78ch}
+#words .discReading{margin-top:-10px}
+#lyrics .verse,#lyrics .verse :where(span){font:inherit;color:inherit}
 #lyrics.withChords button{align-items:flex-start;color:var(--ink);border-top:1px solid var(--line);padding-top:12px;width:100%}
 #lyrics.withChords button.active{border-color:var(--red)}
 #lyrics.withChords button>span:first-child{margin-top:4px}
@@ -164,4 +164,37 @@ h2+.jump{margin-top:22px}
 @media(max-width:680px){
  #lyrics.withChords button{display:block;font-size:18px}
  #lyrics.withChords button>span:first-child{display:block;margin:0 0 8px}
+}
+
+.chordControls button:last-child{border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+.chorusJumps{display:flex;flex-wrap:wrap;gap:8px 24px;margin:-6px 0 20px}
+.chorusJumps button{font-size:14px;color:#a43414;font-weight:600}
+#lyrics.discView button{scroll-margin-top:16px;align-items:flex-start}
+#lyrics.discView button>span:first-child{margin-top:0;line-height:18px}
+#lyrics.discView .partName{display:block;font:600 12px/18px Menlo,monospace;text-transform:uppercase;letter-spacing:1px;color:var(--gray);margin-bottom:10px}
+#lyrics .chorus{grid-column:1/-1}
+#lyrics .chorus .verse{display:grid;grid-template-columns:1.4fr 1fr;width:100%;column-gap:24px}
+#lyrics .chorus .lyricLine{grid-column:1}
+#lyrics .chorus .chordPair{min-width:1.55em}
+#lyrics .chorus .chordPair:not(.rest):has(+.chordPair:not(.rest)){text-align:right}
+#lyrics .chorus .chordPair.rest{min-width:2.25em}
+#lyrics .chorus .chordPair:has(+.chordPair){min-width:2.25em}
+#lyrics .chorus .lyricWord{padding-top:1.35em}
+#lyrics .bassGuide{grid-column:2;grid-row:1/6;background:#edeae0;padding:16px 20px;border-radius:6px;align-self:start}
+#lyrics .bassGuide .partName{color:#554979}
+#lyrics .bassLine{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin:10px 0}
+#lyrics .passNumber{width:100%;font:13px/1.5 "Helvetica Neue",Arial,sans-serif;color:var(--gray)}
+#lyrics .bassNote{font:600 15px/1.6 "Helvetica Neue",Arial,sans-serif;color:#554979;padding:0 3px}
+#lyrics .bassTip{display:block;font:14px/1.45 "Helvetica Neue",Arial,sans-serif;margin-top:12px}
+#lyrics .chordPair b.sounding,#lyrics .bassNote.sounding{color:white;background:#ad3613;border-radius:2px;box-shadow:0 0 0 3px #ad3613}
+#lyrics .bassNote.sounding{background:#554979;box-shadow:none}
+@media(max-width:1000px){
+ #lyrics .chorus .verse{display:block}
+ #lyrics .bassGuide{display:block;margin-top:15px}
+}
+@media(max-width:780px){
+ #lyrics.discView{display:block}
+ #lyrics.discView button{display:block;margin-bottom:22px;font-size:18px}
+ #lyrics.discView button>span:first-child{float:right}
+ #lyrics .bassGuide{padding:14px}
 }

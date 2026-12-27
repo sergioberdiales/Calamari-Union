@@ -34,7 +34,7 @@ const pilot='habitacion-210'
 const selected=album.find(x=>x.id===params.get('tema'))?.id||pilot
 const first=selected===pilot
 const folder=first?'':'audio/'+selected+'/'
-const song=await fetch(folder+'tema.json?v=7').then(r=>r.json())
+const song=await fetch(folder+'tema.json?v=8').then(r=>r.json())
 function link(id,view){
  if(id===selected)return '#'+view
  return location.pathname+(id===pilot?'':'?tema='+id)+'#'+view
@@ -273,15 +273,16 @@ if(first){
  $('[data-tab=words]').remove()
  $('#words').remove()
 }
+let followChords=()=>{}
 if(song.chords){
  const controls=document.createElement('div'),note=document.createElement('p')
  controls.className='chordControls'
  note.className='hint'
- note.textContent='Acompañamiento sencillo estimado con IA. Los cambios son aproximados.'
- if(first)note.textContent+=' Mantén cada acorde cuatro pulsos. En el estribillo toca Re antes de cantar. Si5 (B5) se toca con si y fa♯, sin tercera.'
  const blocks=all('#lyrics > *')
- let visible=true,latin=true
  const names={A:'La',B:'Si',C:'Do',D:'Re',E:'Mi',F:'Fa',G:'Sol'}
+ let view=song.discChords && params.get('version')==='disco'?'disco':'simple'
+ let latin=true
+ const spell=symbol=>(latin?names[symbol[0]]:symbol[0])+symbol.slice(1).replace('#','♯').replace('b','♭')
  function option(label,action){
   const button=document.createElement('button')
   button.textContent=label
@@ -289,32 +290,77 @@ if(song.chords){
   controls.append(button)
   return button
  }
- const toggle=option('Acordes',()=>visible=!visible)
- const notation=option('Do Re Mi',()=>latin=!latin)
+ const modes=[['plain','Solo letra'],['simple','Sencilla']]
+ if(song.discChords)modes.push(['disco','Disco'])
+ const choices=modes.map(([id,label])=>option(label,()=>{
+  view=id
+  const url=new URL(location.href)
+  if(view==='disco')url.searchParams.set('version','disco')
+  else url.searchParams.delete('version')
+  history.replaceState(null,'',url)
+ }))
+ const notation=option('Usar A B C',()=>latin=!latin)
  $('#lyrics').before(controls,note)
+ const reading=document.createElement('p')
+ reading.className='hint discReading'
+ if(first)reading.textContent='En el preestribillo se oye un re agudo sobre el si, por eso proponemos Si menor (Bm). En la estrofa y el estribillo toca Si5 (B5). La tercera no se distingue con seguridad.'
+ const jumps=document.createElement('div')
+ jumps.className='chorusJumps'
+ note.after(reading,jumps)
+ song.discChords?.forEach((part,i)=>{
+  if(!part.bass)return
+  const playPart=document.createElement('button')
+  playPart.append(part.name+' · '+fmt(+blocks[i].dataset.time))
+  playPart.insertAdjacentHTML('afterbegin',icon('play',14))
+  playPart.onclick=()=>{
+   blocks[i].click()
+   blocks[i].focus({preventScroll:true})
+   blocks[i].scrollIntoView({block:'start'})
+  }
+  jumps.append(playPart)
+ })
+ function span(cls,text=''){
+  const el=document.createElement('span')
+  el.className=cls
+  el.textContent=text
+  return el
+ }
  function renderChords(){
-  set(toggle,visible)
+  const visible=view!=='plain',detailed=view==='disco'
+  choices.forEach((button,i)=>set(button,modes[i][0]===view))
   notation.hidden=note.hidden=!visible
+  reading.hidden=!detailed||!reading.textContent
+  jumps.hidden=!detailed||!jumps.childElementCount
   notation.textContent=latin?'Usar A B C':'Usar Do Re Mi'
+  note.textContent='Acompañamiento sencillo estimado con IA. Los cambios son aproximados.'
+  if(first)note.textContent+=' Mantén cada acorde cuatro pulsos. En el estribillo toca Re antes de cantar. Si5 (B5) se toca con si y fa♯, sin tercera.'
+  if(detailed)note.textContent='Transcripción estimada con IA. El acorde se ilumina al sonar. El 5 indica una quinta sin tercera y el signo ? señala un paso dudoso.'
   $('#lyrics').classList.toggle('withChords',visible)
+  $('#lyrics').classList.toggle('discView',detailed)
+  const chords=[],bass=[]
   blocks.forEach((block,i)=>{
-   const verse=document.createElement('span')
-   verse.className='verse'
+   const part=detailed?song.discChords[i]:null
+   const verse=span('verse')
+   block.classList.toggle('chorus',!!part?.bass)
+   if(part)verse.append(span('partName',part.name))
+   let index=0
    if(!visible)verse.textContent=song.lyrics[i]
-   else for(const line of song.chords[i].split('\n')){
-    const row=document.createElement('span')
-    row.className='lyricLine'
+   else for(const line of part?.lines??song.chords[i].split('\n')){
+    const row=span('lyricLine')
     for(const word of line.split(' ')){
      if(row.childNodes.length)row.append(' ')
-     const unit=document.createElement('span')
-     unit.className='lyricWord'
-     for(const part of word.split(/(?=\[)/)){
-      const match=part.match(/^\[(.+?)\](.*)$/)
-      if(!match){unit.append(part);continue}
+     const unit=span('lyricWord')
+     for(const fragment of word.split(/(?=\[)/)){
+      const match=fragment.match(/^\[(.+?)\](.*)$/)
+      if(!match){unit.append(fragment);continue}
       const [,symbol,text]=match
-      const pair=document.createElement('span'),label=document.createElement('b')
-      label.textContent=latin?names[symbol[0]]+symbol.slice(1):symbol
-      pair.className='chordPair'
+      const pair=span(text?'chordPair':'chordPair rest'),label=document.createElement('b')
+      label.textContent=spell(symbol)
+      if(part){
+       const start=part.times[index++]
+       label.title=start.toFixed(2).replace('.',',')+' s'
+       chords.push({label,start,end:part.times[index]??part.end})
+      }
       pair.append(label,text||'\u00a0')
       unit.append(pair)
      }
@@ -322,8 +368,38 @@ if(song.chords){
     }
     verse.append(row)
    }
+   if(part?.bass){
+    const panel=span('bassGuide')
+    panel.append(span('partName','Bajo · notas principales'))
+    const events=part.bass.flat()
+    let n=0
+    part.bass.forEach((line,j)=>{
+     const row=span('bassLine')
+     row.append(span('passNumber',(j+1)+'ª vuelta'))
+     for(const [start,symbol] of line){
+      const label=span('bassNote',spell(symbol))
+      label.title=start.toFixed(2).replace('.',',')+' s'
+      bass.push({label,start,end:events[++n]?.[0]??part.end})
+      row.append(label)
+     }
+     panel.append(row)
+    })
+    panel.append(span('bassTip','En la primera vuelta, mantén Sol5 en la guitarra mientras sube el bajo. En la segunda, ambos se quedan en Sol.'))
+    verse.append(panel)
+   }
    block.lastChild.replaceWith(verse)
   })
+  let current=[]
+  followChords=t=>{
+   const next=[chords,bass].map(list=>list.find(e=>e.start<=t&&t<e.end)?.label)
+   next.forEach((label,i)=>{
+    if(label===current[i])return
+    current[i]?.classList.remove('sounding')
+    label?.classList.add('sounding')
+   })
+   current=next
+  }
+  followChords(time())
  }
  renderChords()
 }
@@ -353,6 +429,7 @@ function wave(canvas,key,t,color){
 }
 function draw(){
  const t=time(),i=section(t)
+ followChords(t)
  seek.value=t;seek.setAttribute('aria-valuetext',fmt(t))
  $('#elapsed').textContent=fmt(t)
  $('#position').value=t
