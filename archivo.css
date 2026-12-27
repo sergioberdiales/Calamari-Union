@@ -242,3 +242,13 @@ h2+.jump{margin-top:22px}
 #lyrics .changes b.sounding{color:white;background:#ad3613;border-radius:2px;box-shadow:0 0 0 3px #ad3613}
 #lyrics:has(.instrumental) .chordPair:not(.rest){min-width:0}
 #lyrics:has(.instrumental) button:not(.chorus){grid-column:1/-1}
+
+#lyrics .guitarVerse .lyricWord{padding-top:1.35em}
+#lyrics .guitarVerse .lyricLine{margin-bottom:.24em}
+#lyrics .guitarVerse .chordPair b{white-space:nowrap}
+
+#guitarShapes dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 24px;margin:12px 0 24px}
+#guitarShapes dl div{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+#guitarShapes dt{font-weight:600;color:#a43414}
+#guitarShapes dd{margin:0;font:14px Menlo,monospace}
+#guitarShapes :is(dt,dd){padding:0;border:0;width:auto}

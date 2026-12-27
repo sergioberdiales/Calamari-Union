@@ -35,7 +35,7 @@ const selected=album.find(x=>x.id===params.get('tema'))?.id||pilot
 const first=selected===pilot
 const rotation=selected==='trayectoria-de-rotacion'
 const folder=first?'':'audio/'+selected+'/'
-const song=await fetch(folder+'tema.json?v=14').then(r=>r.json())
+const song=await fetch(folder+'tema.json?v=15').then(r=>r.json())
 function link(id,view){
  if(id===selected)return '#'+view
  return location.pathname+(id===pilot?'':'?tema='+id)+'#'+view
@@ -264,6 +264,17 @@ sections.forEach(([t,text])=>cue('#markers',t,text))
 if(first||song.cues){
  const cues=song.cues??[2,3,4,6,7,8].map(i=>sections[i][0])
  song.lyrics.forEach((s,i)=>cue('#lyrics',cues[i],s))
+ if(song.writtenLine){
+  const detail=document.createElement('details')
+  const summary=document.createElement('summary')
+  summary.textContent='Ver el verso de la primera estrofa en la hoja de 2002'
+  const text=document.createElement('p')
+  text.className='hint'
+  text.textContent=song.writtenLine
+  detail.append(summary,text)
+  $('#lyrics').after(detail)
+  $('#words .hint').textContent='Pulsa una estrofa para escucharla. Seguimos la versión cantada. Al pie de la letra puedes consultar el verso que cambió en la grabación.'
+ }
  if(rotation)$('#words .hint').textContent='Pulsa una estrofa para escucharla. Seguimos la letra de 2002 y repetimos el estribillo al final, como en el disco.'
 }else if(song.lyrics.length){
  $('#words h2').textContent=song.title
@@ -302,20 +313,28 @@ if(song.discChords){
  toggle.onchange=notation.onchange=renderChords
  const blocks=all('#lyrics > *')
  const names={A:'La',B:'Si',C:'Do',D:'Re',E:'Mi',F:'Fa',G:'Sol'}
- const spell=symbol=>(notation.value==='latin'?names[symbol[0]]:symbol[0])+symbol.slice(1).replace('#','♯').replace('b','♭')
+ const spell=symbol=>symbol.split('/').map(part=>
+  (notation.value==='latin'?names[part[0]]:part[0])+part.slice(1).replace('#','♯').replace('b','♭')
+ ).join('/')
  const note=document.createElement('p')
  note.className='hint chordHint'
  note.textContent='Acordes estimados con IA. El 5 indica una quinta sin tercera y el signo ? marca una nota dudosa.'
  const reading=document.createElement('details')
  reading.innerHTML='<summary>Cómo se sacaron los acordes</summary><p class="hint">Partimos de una estimación con IA y completamos la transcripción con una revisión humana.</p>'
- if(rotation){
-  note.textContent='Dos compases por acorde · 4/4 · unos 110 pulsos por minuto. En la introducción puedes practicar los adornos de la segunda cuerda.'
+ if(rotation||song.chordNote){
+  note.textContent=song.chordNote??'Dos compases por acorde · 4/4 · unos 110 pulsos por minuto. En la introducción puedes practicar los adornos de la segunda cuerda.'
   reading.querySelector('p').textContent='Estimación con IA a partir de la mezcla y las pistas separadas. Los acordes sirven para acompañar la voz con la guitarra. Pendiente de revisión por el grupo.'
  }
  $('#lyrics').after(reading)
  const jumps=document.createElement('div')
  jumps.className='chorusJumps'
  controls.after(note,jumps)
+ const positions=document.createElement('details')
+ if(song.shapes){
+  positions.id='guitarShapes'
+  positions.innerHTML='<summary>Cómo poner los acordes en la guitarra</summary><p class="hint">Posiciones sugeridas, de la sexta cuerda a la primera. El 0 indica una cuerda al aire y la ×, una que no se toca. En el La suspendido, baja del traste 3 al 2 de la segunda cuerda para llegar a La mayor.</p><dl></dl>'
+  jumps.after(positions)
+ }
  song.discChords.forEach((part,i)=>{
   if(!(part.jump??part.bass))return
   const playPart=document.createElement('button')
@@ -339,6 +358,19 @@ if(song.discChords){
   notation.parentElement.hidden=note.hidden=reading.hidden=!visible
   jumps.hidden=!visible||!jumps.childElementCount
   $('#lyrics').classList.toggle('withChords',visible)
+  if(song.shapes){
+   positions.hidden=!visible
+   const list=positions.querySelector('dl')
+   list.replaceChildren()
+   for(const [name,shape] of Object.entries(song.shapes)){
+    const term=document.createElement('dt'),value=document.createElement('dd')
+    term.textContent=spell(name)
+    value.textContent=shape.replaceAll('x','×').split('').join(' ')
+    const item=document.createElement('div')
+    item.append(term,value)
+    list.append(item)
+   }
+  }
   const chords=[],bass=[]
   for(const old of all('#lyrics .instrumental'))old.remove()
   if(visible)for(const {section,after,changes} of song.instrumentals??[]){
@@ -360,6 +392,7 @@ if(song.discChords){
   blocks.forEach((block,i)=>{
    const part=song.discChords[i]
    const verse=span('verse')
+   block.classList.toggle('guitarVerse',visible&&!!song.chordNote)
    block.classList.toggle('chorus',visible&&!!part.bass)
    if(visible)verse.append(span('partName',part.name))
    let index=0
@@ -375,6 +408,9 @@ if(song.discChords){
       const [,symbol,text]=match
       const pair=span(text?'chordPair':'chordPair rest'),label=document.createElement('b')
       label.textContent=spell(symbol)
+      if(song.chordNote&&(!text||word.lastIndexOf('[')>word.indexOf('[')||label.textContent.length>=5&&text.length<=2)){
+       pair.style.minWidth=(label.textContent.length*.49+.45)+'em'
+      }
       const start=part.times[index++]
       label.title=start.toFixed(2).replace('.',',')+' s'
       chords.push({label,start,end:part.times[index]??part.end})
@@ -447,16 +483,17 @@ if(song.arpeggio){
  }
  const firstNote=patterns[0].starts[0][0]
  const {introEnd=firstNote-.04,start=firstNote-.04}=song.arpeggio
- if(rotation){
-  $('#arpTitle').textContent='El rasgueo de la introducción'
-  $('#arpTitle + p').textContent='La segunda cuerda va del si al aire al do del primer traste. Practica primero ese movimiento y luego añade el rasgueo. Cada columna indica una posición, no todos los golpes de púa. La cuerda más fina está arriba y el 0 indica una cuerda al aire.'
-  $('#wholeIntro + span').textContent='0:00 – 0:17'
-  $('#figureTitle').textContent='La melodía del instrumental'
-  $('#figureTitle + p').textContent='En el minuto 2:54 entra una melodía aguda. Aquí tienes la primera vuelta adaptada para guitarra. Coloca el índice en el traste 10 y el anular en el 12. Sigue las columnas iluminadas para escuchar cuánto dura cada nota.'
-  $('#wholeArp + span').textContent='2:54 – 3:12'
+ const lesson=song.arpeggio
+ if(rotation||lesson.title){
+  $('#arpTitle').textContent=lesson.title??'El rasgueo de la introducción'
+  $('#arpTitle + p').textContent=lesson.hint??'La segunda cuerda va del si al aire al do del primer traste. Practica primero ese movimiento y luego añade el rasgueo. Cada columna indica una posición, no todos los golpes de púa. La cuerda más fina está arriba y el 0 indica una cuerda al aire.'
+  $('#wholeIntro + span').textContent='0:00 – '+fmt(introEnd)
+  $('#figureTitle').textContent=lesson.secondTitle??'La melodía del instrumental'
+  $('#figureTitle + p').textContent=lesson.secondHint??'En el minuto 2:54 entra una melodía aguda. Aquí tienes la primera vuelta adaptada para guitarra. Coloca el índice en el traste 10 y el anular en el 12. Sigue las columnas iluminadas para escuchar cuánto dura cada nota.'
+  $('#wholeArp + span').textContent=fmt(start)+' – '+fmt(Math.round(end))
   $('#figures + p').textContent='Tablaturas estimadas con IA. Las posiciones son propuestas para practicar y están pendientes de revisión por el grupo.'
   const skip=document.createElement('button')
-  skip.textContent='Ir a la melodía · 2:54'
+  skip.textContent=(lesson.jumpLabel??'Ir a la melodía')+' · '+fmt(start)
   skip.onclick=()=>$('#figureTitle').scrollIntoView()
   $('#wholeIntro').parentElement.append(skip)
  }
