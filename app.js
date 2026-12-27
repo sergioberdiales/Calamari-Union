@@ -34,7 +34,7 @@ const pilot='habitacion-210'
 const selected=album.find(x=>x.id===params.get('tema'))?.id||pilot
 const first=selected===pilot
 const folder=first?'':'audio/'+selected+'/'
-const song=await fetch(folder+'tema.json?v=11').then(r=>r.json())
+const song=await fetch(folder+'tema.json?v=12').then(r=>r.json())
 function link(id,view){
  if(id===selected)return '#'+view
  return location.pathname+(id===pilot?'':'?tema='+id)+'#'+view
@@ -301,8 +301,7 @@ if(song.discChords){
  note.className='hint chordHint'
  note.textContent='Acordes estimados con IA. El 5 indica una quinta sin tercera y el signo ? marca una nota dudosa.'
  const reading=document.createElement('details')
- reading.innerHTML='<summary>Cómo se sacaron los acordes</summary><p class="hint">Partimos de una estimación con IA. Los tiempos y las notas del bajo son aproximados.</p>'
- if(first)reading.querySelector('p').textContent+=' Sergio indica Si menor en las estrofas y corrigió los estribillos. Recuerda tocar quintas, probablemente doblando la fundamental a la octava durante toda la vuelta. En el preestribillo proponemos Si menor (Bm) por el re agudo que se oye sobre el si.'
+ reading.innerHTML='<summary>Cómo se sacaron los acordes</summary><p class="hint">Partimos de una estimación con IA y completamos la transcripción con una revisión humana.</p>'
  $('#lyrics').after(reading)
  const jumps=document.createElement('div')
  jumps.className='chorusJumps'
@@ -418,11 +417,6 @@ if(song.arpeggio){
    }
    draw()
   }
- }
- $('#openLead').onclick=()=>{
-  $('#beforeArp').open=true
-  $('#beforeArp summary').focus({preventScroll:true})
-  $('#beforeArp').scrollIntoView()
  }
  const firstNote=patterns[0].starts[0][0]
  practice($('#wholeIntro'),0,firstNote-.04)

@@ -233,7 +233,5 @@ h2+.jump{margin-top:22px}
  .tabHeading h3{font-size:17px}
  .tabColumn b{font-size:14px}
 }
-#arpegio #openLead{background:none;color:#a43414;padding:0;text-decoration:underline;text-underline-offset:4px}
-#beforeArp{scroll-margin-top:12px}
 #songtitle:has(+.guest){margin-bottom:10px}
 @media(max-width:740px){.player .guest{text-align:center}}
