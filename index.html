@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f3eb">
+<link rel="icon" href="angers.jpg">
+<meta name="description" content="Escucha Habitación 210 de Calamari Union por instrumentos y descubre la historia de la canción.">
+<meta property="og:title" content="Habitación 210 · Calamari Union">
+<meta property="og:image" content="https://sergioberdiales.github.io/Calamari-Union/angers.jpg">
+<meta property="og:description" content="Una canción de Extraños. Escucha las pistas, lee la letra y explora su historia.">
+<title>Habitación 210 · Calamari Union</title>
+<link rel="stylesheet" href="estilo.css">
+<body>
+<header><div class="wrap">
+<a class="brand" href="#inicio"><svg width="48" height="38" viewBox="0 0 48 38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"><path d="M3 19v3m6-11v16m6-22v28m6-23v18m6-24v30m6-24v18m6-14v10m6-7v4"/></g></svg>Calamari Union</a>
+<nav><button title="Discografía" id="archive" data-i="disc">Discografía</button><button title="El grupo" id="band" data-i="users">El grupo</button></nav>
+</div></header>
+<main class="wrap" id="inicio">
+<section class="hero">
+<div class="art"><div class="vinyl"></div><img src="angers.jpg" alt="Ilustración provisional de una residencia bajo un sol rojo, generada con IA"></div>
+<div class="player">
+<div class="meta"><span id="album">Extraños</span><i></i><span id="track">Pista 11</span></div>
+<h1>Habitación 210</h1>
+<div class="wave"><canvas id="mainWave"></canvas><input id="seek" type="range" min="0" max="259" step="0.01" value="0" aria-label="Posición en la canción"></div>
+<div class="times"><span id="now">0:00</span><button id="chapter">Introducción</button><span id="total">4:19</span></div>
+<div class="controls">
+<button data-i="prev" id="prev" title="Sección anterior"></button>
+<button data-i="play" id="play" title="Reproducir"></button>
+<button data-i="next" id="next" title="Sección siguiente"></button>
+<button data-i="repeat" id="loop" title="Repetir sección" aria-pressed="false"></button>
+<select aria-label="Velocidad (cambia la afinación)" title="La velocidad también modifica la afinación" id="speed"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option></select>
+<button data-i="sound" id="sound" title="Silenciar todo"></button>
+<input aria-label="Volumen general" id="volume" type="range" value="70">
+</div>
+<div id="status" role="status"></div>
+</div>
+</section>
+<div class="tabs" aria-label="Contenido de la canción">
+<button data-tab="mix" data-i="mix" aria-pressed="true">Laboratorio</button>
+<button data-tab="words" data-i="text">Letra</button>
+<button data-tab="story" data-i="book">Historia</button>
+<button data-tab="analysis" data-i="chart">Análisis</button>
+</div>
+<section id="mix" class="panel">
+<div class="mixhead"><h2>Mesa de mezclas</h2><div class="switch"><button id="original" aria-pressed="true">Original</button><button id="stems" aria-pressed="false">Por pistas</button></div><button id="reset" data-i="reset">Restablecer</button></div>
+<p class="hint">Pistas estimadas con IA · <b>S</b> para escuchar en solo y <b>M</b> para silenciar.</p>
+<div id="rows"></div>
+<p class="hint">HTDemucs agrupa las dos guitarras y las voces. La salida «Piano» contiene sonidos que el modelo clasificó así. Su presencia en el estudio sigue sin confirmar.</p>
+</section>
+<section class="panel" hidden id="words"><h2>Letra</h2><p class="hint">Pulsa una estrofa para escucharla. Los tiempos son aproximados.</p><div id="lyrics"></div></section>
+<section class="panel prose" hidden id="story"><h2>La habitación de Angers</h2>
+<p>Durante el curso 2002–2003, Sergio Berdiales Nortes, uno de los dos guitarristas de Calamari Union, vivía en una residencia de estudiantes en Angers, Francia. El número de su habitación acabó dando título a la canción.</p>
+<p>En aquella época leía <em>Metafísica de los tubos</em>, de Amélie Nothomb. Camille, una amiga francesa, grabó el comienzo del libro en voz alta. Sergio ya no recuerda si llevó el audio en persona o si ella le hizo llegar la grabación.</p>
+<button data-time="154" data-i="play">2:34 · Escuchar la lectura y las voces</button>
+<p>Sergio recuerda que la canción llegó al estudio bastante desarrollada. Atribuye a Paco Loco la idea de doblar las vocalizaciones masculinas sin letra que se entrelazan con la lectura de Camille.</p>
+<p class="hint">Fuente · Recuerdos de Sergio Berdiales Nortes. La ilustración de esta página es una interpretación generada con IA. La portada del disco queda pendiente de incorporar.</p></section>
+<section class="panel" id="analysis" hidden><h2>Análisis de la grabación</h2>
+<div class="analysis"><article><h3>Estructura aproximada</h3><div id="markers"></div></article>
+<article><h3>Mediciones del MP3</h3><dl><dt>Duración</dt><dd>4:18,873</dd><dt>Audio estéreo</dt><dd>44,1 kHz · 160 kb/s</dd><dt>Sonoridad integrada</dt><dd>−8,7 LUFS</dd><dt>Rango de sonoridad</dt><dd>4,7 LU</dd><dt>Pico verdadero</dt><dd>+1,7 dBTP</dd><dt>Correlación estéreo</dt><dd>0,543</dd></dl>
+<h3>Estimación del pulso</h3><p>El inicio ronda los 122 BPM. La batería sugiere una posible aceleración hacia 130 BPM entre 3:10 y 3:50. El compás sigue pendiente de revisión.</p>
+<a href="mapa.png" target="_blank">Ampliar gráfico de niveles y tempo ↗<img src="mapa.png" alt="Caída de intensidad alrededor de 2:14 y pulso variable"></a>
+<h3>Los primeros 16 segundos</h3><p>Basic Pitch detecta un posible Re y Fa sostenido en el primer ataque. Las líneas turquesas son estimaciones, pendientes de verificar con los músicos.</p>
+<a href="inicio.png" target="_blank">Ampliar espectrograma ↗<img src="inicio.png" alt="Espectrogramas de mezcla y guitarras con notas candidatas"></a></article></div></section>
+</main>
+<footer class="wrap">Calamari Union · Gijón, Asturias<span>Archivo musical</span></footer>
+<dialog id="about"><form method="dialog"><button aria-label="Cerrar">×</button></form><div id="bio"><h2>Calamari Union</h2><p>Dos Fender Stratocaster, bajo, batería y una voz. Calamari Union fue un grupo de indie y rock alternativo de Gijón con influencias británicas y estadounidenses.</p><p>Según recuerda Sergio Berdiales Nortes, guitarrista del grupo, <em>Extraños</em> se grabó entre Gijón a finales de 2002 y Cádiz a principios de 2003. Paco Loco produjo el disco y lo mezcló en Cádiz.</p></div><div id="catalog"><h2>Discografía</h2><h3>Extraños</h3><button data-time="0" data-i="play">11 · Habitación 210</button><p class="hint">Primer tema incorporado al archivo.</p></div></dialog>
+<script type="module" src="app.js"></script>
+</body></html>
