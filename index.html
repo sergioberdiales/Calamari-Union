@@ -4,23 +4,93 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f6f3eb">
 <link rel="icon" href="angers.jpg">
-<meta name="description" content="Escucha Habitación 210 de Calamari Union por instrumentos y descubre la historia de la canción.">
-<meta property="og:title" content="Habitación 210 · Calamari Union">
-<meta property="og:image" content="https://sergioberdiales.github.io/Calamari-Union/angers.jpg">
-<meta property="og:description" content="Una canción de Extraños. Escucha las pistas, lee la letra y explora su historia.">
-<title>Habitación 210 · Calamari Union</title>
-<link rel="stylesheet" href="estilo.css?v=2">
+<meta name="description" content="Archivo musical de Calamari Union, grupo de indie y rock alternativo de Gijón. Historia, discos y canciones para escuchar por instrumentos.">
+<meta property="og:title" content="Calamari Union · Archivo musical">
+<meta property="og:image" content="https://sergioberdiales.github.io/Calamari-Union/ensayo.jpg">
+<meta property="og:description" content="Desde Gijón. La historia del grupo, sus grabaciones y un laboratorio para escuchar cada instrumento.">
+<title>Calamari Union · Archivo musical</title>
+<link rel="stylesheet" href="estilo.css?v=3">
+<link rel="stylesheet" href="archivo.css?v=3">
 <body>
 <header><div class="wrap">
 <a class="brand" href="#inicio"><svg width="48" height="38" viewBox="0 0 48 38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"><path d="M3 19v3m6-11v16m6-22v28m6-23v18m6-24v30m6-24v18m6-14v10m6-7v4"/></g></svg>Calamari Union</a>
-<nav><button title="Discografía" id="archive" data-i="disc">Discografía</button><button title="El grupo" id="band" data-i="users">El grupo</button></nav>
+<button id="menu" aria-expanded="false" aria-controls="sections">Menú <span>☰</span></button>
+<nav id="sections" aria-label="Principal">
+<a href="#inicio">Portada</a><a href="#grupo">El grupo</a><a href="#discografia">Discografía</a><a href="#laboratorio">Laboratorio</a><a href="#archivo">Archivo</a><a href="#cuaderno">Cuaderno</a>
+</nav>
 </div></header>
-<main class="wrap" id="inicio">
+<main>
+<section data-page="inicio">
+<div class="poster">
+<img src="ensayo.jpg" alt="Ilustración provisional de instrumentos en un local de ensayo, generada con IA" fetchpriority="high">
+<div class="wrap">
+<div class="meta"><i></i>Gijón, Asturias</div>
+<h1>Calamari<br>Union</h1>
+<p>Indie y rock alternativo desde Gijón.<br>La música y la memoria del grupo.</p>
+<div class="portlinks"><button class="listen" data-toggle>Escuchar ahora</button><a href="#grupo">Conocer al grupo ↗</a></div>
+</div></div>
+<div class="wrap">
+<div class="feature">
+<a href="#habitacion-210" class="sleeve"><img src="angers.jpg" alt="Habitación 210"></a>
+<div><div class="meta">Canción destacada</div><h2><a href="#habitacion-210">Habitación 210</a></h2>
+<p><a href="#extranos">Extraños</a> · Pista 11 · 4:19</p></div>
+<a class="explore" href="#laboratorio" data-i="mix">Abrir laboratorio <span>↗</span></a>
+</div>
+<div class="indexlist">
+<a href="#extranos"><small>Discografía</small><h2>Extraños ↗</h2><p>De las sesiones en Gijón a la mezcla de Paco Loco en Cádiz.</p></a>
+<a href="#historia"><small>Historia de una canción</small><h2>Una voz en francés ↗</h2><p>Cómo la lectura de Camille llegó a «Habitación 210».</p></a>
+<a href="#cuaderno"><small>Cuaderno del grupo</small><h2>Notas de escucha ↗</h2><p>Recuerdos y correcciones de quienes tocaron en el grupo.</p></a>
+</div>
+</div>
+</section>
+<section class="wrap spread" data-page="grupo" hidden>
+<div class="meta">Gijón · Asturias</div><h1>El grupo</h1>
+<div class="columnas"><article>
+<p class="intro">Dos Fender Stratocaster, un bajo, una batería y una voz. Calamari Union fue un grupo de indie y rock alternativo de Gijón.</p>
+<p>El rock británico y el estadounidense estaban entre las influencias de los cinco músicos. El cantante se dedicaba exclusivamente a cantar. Las dos guitarras eléctricas compartían modelo, pero en directo solían sonar a través de amplificadores distintos.</p>
+<h2>Dos maneras de tocar</h2>
+<p>Sergio Berdiales Nortes, uno de los guitarristas, recuerda que buscaba arreglos sencillos, a menudo con arpegios y pequeñas líneas melódicas. Solía tocar con un Marshall. La otra Stratocaster sonaba a través de un Fender.</p>
+<p>En «Habitación 210», Sergio reconoce como suyo el arreglo de guitarra limpia y brillante. Aún queda por identificar qué tocó cada uno en la grabación.</p>
+<p class="hint">Fuente · Recuerdos de Sergio Berdiales Nortes. Los amplificadores de estudio están por confirmar.</p>
+</article><aside>
+<img src="ensayo.jpg" alt="Guitarra, micrófono y batería en una ilustración conceptual"><p class="hint">Ilustración provisional generada con IA.</p>
+<a class="jump" href="#extranos">El disco Extraños ↗</a><a class="jump" href="#cuaderno">Cuaderno del grupo ↗</a>
+</aside></div></section>
+<section class="wrap spread" data-page="discografia" hidden>
+<div class="meta">Calamari Union</div><h1>Discografía</h1>
+<a class="albumline" href="#extranos"><span class="record" aria-hidden="true"></span><div><small>Álbum de estudio</small><h2>Extraños</h2><p>Grabado en Gijón y Cádiz · 2002–2003</p></div><b>↗</b></a>
+</section>
+<section class="wrap spread" data-page="extranos" hidden>
+<a class="meta" href="#discografia">← Discografía</a><h1>Extraños</h1>
+<div class="columnas"><article>
+<p class="intro">El disco se grabó por pistas entre finales de 2002 en Gijón y principios de 2003 en Cádiz.</p>
+<p>Paco Loco se encargó de la producción y de la mezcla en Cádiz. Sergio no pudo asistir a la mezcla. Estaba de Erasmus en Angers, en la residencia que daría nombre a la pista 11.</p>
+<p class="hint">Fuente · Testimonio de Sergio Berdiales Nortes. Las fechas corresponden a la grabación.</p>
+</article><aside><h2>Créditos</h2><dl><dt>Grupo</dt><dd>Calamari Union</dd><dt>Producción</dt><dd>Paco Loco</dd><dt>Mezcla</dt><dd>Paco Loco · Cádiz</dd></dl></aside></div>
+<h2>Canciones en el archivo</h2>
+<a class="jump" href="#habitacion-210">11　Habitación 210 <span>4:19　↗</span></a>
+</section>
+<section class="wrap spread" data-page="archivo" hidden>
+<div class="meta">Documentos y testimonios</div><h1>Archivo</h1>
+<p class="intro">La primera pieza del archivo es una copia en MP3 de «Habitación 210». A partir de ella se han preparado las escuchas por pistas y los gráficos de la canción.</p>
+<a class="jump" href="#habitacion-210">Grabación · Habitación 210 <span>↗</span></a>
+<a class="jump" href="#letra">Letra · Texto aportado por Sergio <span>↗</span></a>
+<a class="jump" href="#analisis">Análisis · Espectrograma y evolución del pulso <span>↗</span></a>
+<a class="jump" href="#historia">Testimonio · La habitación de Angers <span>↗</span></a>
+<p class="hint">Las fotografías, carteles, recortes de prensa y vídeos se incorporarán conforme se recuperen los originales. Las ilustraciones actuales son interpretaciones generadas con IA.</p>
+</section>
+<section class="wrap spread" data-page="cuaderno" hidden>
+<div class="meta">Memoria compartida</div><h1>Cuaderno del grupo</h1>
+<p class="intro">Cada canción tiene su propio cuaderno. Los músicos pueden añadir recuerdos, precisar un arreglo o proponer una corrección mientras escuchan.</p>
+<a href="#notes" class="jump">Extraños · Habitación 210 <span>Ver y escribir notas ↗</span></a>
+</section>
+<section class="wrap" data-page="tema" hidden>
+<div class="crumb"><a href="#discografia">Discografía</a> / <a href="#extranos">Extraños</a> / Habitación 210</div>
 <section class="hero">
 <div class="art"><div class="vinyl"></div><img src="angers.jpg" alt="Ilustración provisional de una residencia bajo un sol rojo, generada con IA"></div>
 <div class="player">
 <div class="meta"><span id="album">Extraños</span><i></i><span id="track">Pista 11</span></div>
-<h1>Habitación 210</h1>
+<h1 id="songtitle">Habitación 210</h1>
 <div class="wave"><canvas id="mainWave"></canvas><input id="seek" type="range" min="0" max="259" step="0.01" value="0" aria-label="Posición en la canción"></div>
 <div class="times"><span id="now">0:00</span><button id="chapter">Introducción</button><span id="total">4:19</span></div>
 <div class="controls">
@@ -83,8 +153,16 @@
 <div class="actions"><button type="button" id="reload" data-i="reset">Actualizar</button><a href="https://github.com/sergioberdiales/Calamari-Union/issues?q=is%3Aissue" target="_blank" rel="noopener">Ver propuestas ↗</a></div>
 <p id="noteState" role="status" class="hint"></p>
 </div></div></section>
-</main>
+</section></main>
 <footer class="wrap">Calamari Union · Gijón, Asturias<span>Archivo musical</span></footer>
-<dialog id="about"><form method="dialog"><button aria-label="Cerrar">×</button></form><div id="bio"><h2>Calamari Union</h2><p>Dos Fender Stratocaster, bajo, batería y una voz. Calamari Union fue un grupo de indie y rock alternativo de Gijón con influencias británicas y estadounidenses.</p><p>Según recuerda Sergio Berdiales Nortes, guitarrista del grupo, <em>Extraños</em> se grabó entre Gijón a finales de 2002 y Cádiz a principios de 2003. Paco Loco produjo el disco y lo mezcló en Cádiz.</p></div><div id="catalog"><h2>Discografía</h2><h3>Extraños</h3><button data-time="0" data-i="play">11 · Habitación 210</button><p class="hint">Primer tema incorporado al archivo.</p></div></dialog>
-<script type="module" src="app.js?v=2"></script>
+<aside id="dock" aria-label="Reproductor persistente">
+<div class="wrap">
+<a class="playing" href="#habitacion-210"><img src="angers.jpg" alt=""><span>Habitación 210<small id="source">Calamari Union · Extraños</small></span></a>
+<div class="transport"><button data-i="prev" title="Sección anterior" id="back"></button><button data-toggle id="toggle" title="Reproducir" data-i="play"></button><button data-i="next" title="Sección siguiente" id="forward"></button></div>
+<div class="progress"><span id="elapsed">0:00</span><input id="position" aria-label="Posición de reproducción" type="range" min="0" max="259" value="0" step=".01"><span>4:19</span></div>
+<button id="quiet" title="Silenciar todo" data-i="sound"></button><input id="gain" aria-label="Volumen" type="range" value="70">
+<a class="mixerLink" href="#laboratorio" aria-label="Ir a la mesa de mezclas"></a>
+</div>
+</aside>
+<script type="module" src="app.js?v=3"></script>
 </body></html>

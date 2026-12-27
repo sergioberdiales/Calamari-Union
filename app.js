@@ -34,7 +34,7 @@ const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 const seek=$('#seek'), play=$('#play'), status=$('#status')
 seek.max=duration
 $('#total').textContent=fmt(Math.round(duration))
-$('h1').textContent=song.title
+$('#songtitle').textContent=song.title
 $('#album').textContent=song.album
 $('#track').textContent='Pista '+song.track
 const labels={vocals:['Voces','#b63c22'],guitar:['Guitarras','#12695f'],bass:['Bajo','#665193'],drums:['Batería','#a05a1a'],piano:['Piano','#2e6394'],other:['Otros','#615b51']}
@@ -80,6 +80,11 @@ function button(){
  play.innerHTML=icon(playing||loading?'pause':'play',26)
  play.title=playing||loading?'Pausar':'Reproducir'
  play.setAttribute('aria-label',play.title)
+ $('#toggle').innerHTML=icon(playing||loading?'pause':'play',19)
+ $('#toggle').title=play.title
+ $('#toggle').setAttribute('aria-label',play.title)
+ $('.listen').innerHTML=icon(playing||loading?'pause':'play',17)+(loading?'Cargando…':playing?'Pausar':time()>0&&time()<duration?'Continuar':'Escuchar ahora')
+ $('#source').textContent=loading?'Cargando audio…':status.textContent.startsWith('Error')?'Error de audio · Reintentar':mode==='original'?'Calamari Union · Extraños':'Extraños · Por pistas'
 }
 let loading=false
 async function run(){
@@ -134,6 +139,7 @@ function jump(t,autoplay=false){
 function change(m){
  mode=m
  for(const k of ['original','stems'])set(row(k),m===k)
+ button()
  if(playing||loading)run()
 }
 play.onclick=()=>playing||loading?pause():run()
@@ -158,6 +164,11 @@ function volume(){
  const el=$('#volume')
  slider(el);levels()
  $('#sound').innerHTML=icon(+el.value?'sound':'mute')
+ $('#quiet').innerHTML=$('#sound').innerHTML
+ $('#quiet').title=+el.value?'Silenciar todo':'Restaurar sonido'
+ $('#quiet').setAttribute('aria-label',$('#quiet').title)
+ $('#gain').value=el.value
+ slider($('#gain'))
  $('#sound').setAttribute('aria-label',+el.value?'Silenciar todo':'Restaurar sonido')
 }
 $('#volume').oninput=volume
@@ -191,8 +202,8 @@ function tab(id){
  for(const el of all('.panel'))el.hidden=el.id!==id
  draw()
 }
-for(const el of all('.tabs button'))el.onclick=()=>tab(el.dataset.tab)
-$('#chapter').onclick=()=>{tab('analysis');$('.tabs').scrollIntoView()}
+for(const el of all('.tabs button'))el.onclick=()=>openTab(el.dataset.tab)
+$('#chapter').onclick=()=>openTab('analysis')
 function cue(parent,t,text){
  const b=document.createElement('button'),stamp=document.createElement('span')
  stamp.textContent=fmt(t);b.dataset.time=t;b.append(stamp,text);$(parent).append(b)
@@ -200,11 +211,7 @@ function cue(parent,t,text){
 sections.forEach(([t,text])=>cue('#markers',t,text))
 song.lyrics.forEach((s,i)=>cue('#lyrics',sections[[2,3,4,6,7,8][i]][0],s))
 for(const b of all('[data-time]'))b.onclick=()=>{
- $('#about').close()
  jump(+b.dataset.time,true)
-}
-for(const k of ['archive','band'])row(k).onclick=()=>{
- $('#bio').hidden=k!=='band';$('#catalog').hidden=k!=='archive';$('#about').showModal()
 }
 function wave(canvas,key,t,color){
  const w=canvas.clientWidth,h=canvas.clientHeight
@@ -230,6 +237,10 @@ function wave(canvas,key,t,color){
 function draw(){
  const t=time(),i=section(t)
  seek.value=t;seek.setAttribute('aria-valuetext',fmt(t))
+ $('#elapsed').textContent=fmt(t)
+ $('#position').value=t
+ $('#position').setAttribute('aria-valuetext',fmt(t))
+ $('#position').style.setProperty('--fill',100*t/duration+'%')
  $('#now').textContent=fmt(t)
  $('#chapter').textContent=sections[i][1]
  wave($('#mainWave'),'original',t,'#282722')
@@ -274,6 +285,7 @@ $('#mark').onclick=()=>{mark=Math.floor(time()*10)/10;save()}
 $('#clearMark').onclick=()=>{mark=null;save()}
 function content(){
  const url=new URL(location.pathname,location.origin)
+ url.hash='habitacion-210'
  if(mark!==null)url.searchParams.set('t',mark)
  return [author.value.trim()?'Firma · '+author.value.trim():'',message.value.trim(),
          (mark===null?'Canción':formatMark(mark))+' · '+url.href].filter(Boolean).join('\n\n')
@@ -335,7 +347,60 @@ async function refresh(){
  finally{$('#reload').disabled=false}
 }
 $('#reload').onclick=refresh
-$('[data-tab=notes]').addEventListener('click',refresh)
+
+// Ambas superficies controlan el mismo transporte. Navegar solo cambia la vista.
+for(const b of all('[data-toggle]'))b.onclick=()=>play.click()
+$('#position').max=duration
+$('#position').oninput=e=>jump(+e.target.value)
+$('#gain').oninput=e=>{$('#volume').value=e.target.value;volume()}
+$('#quiet').onclick=()=>$('#sound').click()
+$('#forward').onclick=()=>$('#next').click()
+$('#back').onclick=()=>$('#prev').click()
+$('.mixerLink').innerHTML=icon('mix',22)
+button()
+const routes={laboratorio:'mix',letra:'words',historia:'story',analisis:'analysis',notes:'notes','habitacion-210':'story'}
+const pages=all('[data-page]')
+const menu=$('#menu')
+function toggleMenu(open){
+ menu.setAttribute('aria-expanded',open)
+ $('#sections').classList.toggle('open',open)
+}
+menu.onclick=()=>toggleMenu(menu.getAttribute('aria-expanded')!=='true')
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)})
+for(const a of all('a[href^="#"]'))a.addEventListener('click',()=>{
+ toggleMenu(false)
+ if(location.hash===a.hash)showPage()
+})
+function openTab(id){
+ const hash='#'+Object.keys(routes).find(key=>routes[key]===id)
+ if(location.hash===hash)showPage()
+ else location.hash=hash
+}
+function showPage(){
+ const key=location.hash.slice(1)||'inicio'
+ const isSong=Object.hasOwn(routes,key)
+ const page=isSong?'tema':pages.some(p=>p.dataset.page===key)?key:'inicio'
+ for(const el of pages)el.hidden=el.dataset.page!==page
+ const active=key==='notes'?'cuaderno':key==='laboratorio'?'laboratorio':page==='tema'||page==='extranos'?'discografia':page
+ for(const a of all('#sections a')){
+  if(a.hash==='#'+active)a.setAttribute('aria-current','page')
+  else a.removeAttribute('aria-current')
+ }
+ if(isSong)tab(routes[key])
+ if(key==='notes')refresh()
+ const heading=$('[data-page]:not([hidden]) h1')
+ document.title=page==='inicio'?'Calamari Union · Archivo musical':heading.textContent+' · Calamari Union'
+ toggleMenu(false)
+ heading.tabIndex=-1
+ heading.focus({preventScroll:true})
+ if(isSong&&key!=='habitacion-210')$('.tabs').scrollIntoView()
+ else window.scrollTo(0,0)
+ draw()
+}
 const params=new URLSearchParams(location.search)
-if(params.has('t')&&Number.isFinite(+params.get('t')))jump(+params.get('t'))
-if(location.hash==='#notes'){tab('notes');refresh();$('.tabs').scrollIntoView()}
+if(params.has('t')&&Number.isFinite(+params.get('t'))){
+ jump(+params.get('t'))
+ if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#habitacion-210')
+}
+window.addEventListener('hashchange',showPage)
+showPage()
