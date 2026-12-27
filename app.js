@@ -259,7 +259,10 @@ draw()
 
 // El borrador es local. Solo el usuario puede enviar la propuesta desde GitHub.
 const repo='sergioberdiales/Calamari-Union', github='https://github.com/'+repo
-const key='habitacion-210-nota-v1'
+let albumNotes=false
+const notebook=$('.notebook')
+const noteKey=()=>albumNotes?'extranos-estudio-nota-v1':'habitacion-210-nota-v1'
+const prefix=()=>albumNotes?'[Extraños · Grabación]':'[Habitación 210]'
 const kind=$('#kind'),author=$('#author'),message=$('#message'),feedback=$('#feedback')
 let mark=null
 function formatMark(t){return fmt(t)+'.'+Math.floor(t*10+1e-6)%10}
@@ -270,27 +273,37 @@ function showMark(){
 function save(){
  showMark()
  feedback.textContent=''
- try{localStorage.setItem(key,JSON.stringify({kind:kind.value,author:author.value,message:message.value,mark}))}
+ try{localStorage.setItem(noteKey(),JSON.stringify({kind:kind.value,author:author.value,message:message.value,mark}))}
  catch{feedback.textContent='Este navegador no permite guardar el borrador.'}
 }
-try{
- const draft=JSON.parse(localStorage.getItem(key))
- if(draft){
-  kind.value=draft.kind;author.value=draft.author;message.value=draft.message
-  mark=draft.mark;showMark()
- }
-}catch{}
+function scopeNotes(studio){
+ if(studio===albumNotes && notebook.dataset.ready)return
+ albumNotes=studio
+ notebook.dataset.ready='true'
+ $(studio?'#session-notes':'#notes').append(notebook)
+ $('.moment').hidden=studio
+ $('#entries').replaceChildren()
+ feedback.textContent=''
+ message.setCustomValidity('')
+ let draft
+ try{draft=JSON.parse(localStorage.getItem(noteKey()))}catch{}
+ kind.value=draft?.kind||'Recuerdo'
+ author.value=draft?.author||''
+ message.value=draft?.message||''
+ mark=studio?null:(draft?.mark??null)
+ showMark()
+}
 $('#write').oninput=save
 $('#mark').onclick=()=>{mark=Math.floor(time()*10)/10;save()}
 $('#clearMark').onclick=()=>{mark=null;save()}
 function content(){
  const url=new URL(location.pathname,location.origin)
- url.hash='habitacion-210'
+ url.hash=albumNotes?'grabacion':'habitacion-210'
  if(mark!==null)url.searchParams.set('t',mark)
  return [author.value.trim()?'Firma · '+author.value.trim():'',message.value.trim(),
-         (mark===null?'Canción':formatMark(mark))+' · '+url.href].filter(Boolean).join('\n\n')
+         (albumNotes?'Grabación':mark===null?'Canción':formatMark(mark))+' · '+url.href].filter(Boolean).join('\n\n')
 }
-function title(){return '[Habitación 210] '+kind.value+(mark===null?'':' · '+formatMark(mark))}
+function title(){return prefix()+' '+kind.value+(mark===null?'':' · '+formatMark(mark))}
 function valid(){
  message.setCustomValidity(message.value.trim()?'':'Escribe una nota antes de compartirla.')
  return message.reportValidity()
@@ -316,10 +329,10 @@ function entry(issue){
  const reviewed=issue.labels.some(l=>l.name==='revisada')
  head.textContent='@'+issue.user.login+' · '+(reviewed?'Revisada':'Pendiente de revisión')
  const text=issue.body||''
- body.textContent=issue.title.replace('[Habitación 210] ','')+'\n'+text.replace(/\n\n[^\n]* · https?:\/\/\S+$/,'').slice(0,1200)
+ body.textContent=issue.title.replace(prefix()+' ','')+'\n'+text.replace(/\n\n[^\n]* · https?:\/\/\S+$/,'').slice(0,1200)
  el.append(head,body)
  const match=issue.title.match(/ · (\d+):(\d\d\.\d)$/)
- if(match){
+ if(match&&!albumNotes){
   const t=Number(match[1])*60+Number(match[2])
   if(t<duration){
    const b=document.createElement('button')
@@ -333,18 +346,21 @@ function entry(issue){
  el.append(link)
  return el
 }
+let request=0
 async function refresh(){
+ const current=++request
  const state=$('#noteState')
  state.textContent='Consultando notas…'
  $('#reload').disabled=true
  try{
   const r=await fetch('https://api.github.com/repos/'+repo+'/issues?state=all&labels=grupo&per_page=100',{credentials:'omit',cache:'no-cache'})
   if(!r.ok)throw Error()
-  const items=(await r.json()).filter(x=>!x.pull_request&&x.title.startsWith('[Habitación 210]'))
+  const items=(await r.json()).filter(x=>!x.pull_request&&x.title.startsWith(prefix()))
+  if(request!==current)return
   $('#entries').replaceChildren(...items.map(entry))
   state.textContent=items.length?'Notas actualizadas.':'Todavía no hay nuevas notas del grupo.'
- }catch{state.textContent='No se han podido consultar las notas. Puedes verlas en GitHub.'}
- finally{$('#reload').disabled=false}
+ }catch{if(request===current)state.textContent='No se han podido consultar las notas. Puedes verlas en GitHub.'}
+ finally{if(request===current)$('#reload').disabled=false}
 }
 $('#reload').onclick=refresh
 
@@ -381,13 +397,13 @@ function showPage(){
  const isSong=Object.hasOwn(routes,key)
  const page=isSong?'tema':pages.some(p=>p.dataset.page===key)?key:'inicio'
  for(const el of pages)el.hidden=el.dataset.page!==page
- const active=key==='notes'?'cuaderno':key==='laboratorio'?'laboratorio':page==='tema'||page==='extranos'?'discografia':page
+ const active=['notes','notas-grabacion'].includes(key)?'cuaderno':key==='laboratorio'?'laboratorio':['tema','extranos','grabacion'].includes(page)?'discografia':page
  for(const a of all('#sections a')){
   if(a.hash==='#'+active)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
  }
  if(isSong)tab(routes[key])
- if(key==='notes')refresh()
+ if(key==='notes'||key==='notas-grabacion'){scopeNotes(key==='notas-grabacion');refresh()}
  const heading=$('[data-page]:not([hidden]) h1')
  document.title=page==='inicio'?'Calamari Union · Archivo musical':heading.textContent+' · Calamari Union'
  toggleMenu(false)

@@ -122,3 +122,14 @@ h2+.jump{margin-top:22px}
  .progress{top:-10px}
  #dock #position{height:24px;background:linear-gradient(to right,currentColor var(--fill),#5f5c55 var(--fill)) center/100% 5px no-repeat}
 }
+.session-link,.dates{border-block:1px solid var(--ink);padding:24px 0}
+.session-link{display:block;font:16px/1.5 "Helvetica Neue",Arial,sans-serif}
+.session-link strong{display:block;font-size:26px;letter-spacing:-.04em;margin:5px 0}
+.session-link small,.dates small{color:var(--red);font:600 12px/1.5 Menlo,monospace;text-transform:uppercase;letter-spacing:1px}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:36px 0 46px}
+.dates h2{margin:8px 0}.dates p{margin:0}
+.sessions h1{font-size:clamp(38px,6vw,76px)}
+.sessions article h2:not(:first-child){margin-top:42px}
+.lineup{grid-template-columns:auto auto}.lineup dd{padding-left:12px;color:var(--gray)}
+#session-notes #entries + .entry{display:none}
+@media(max-width:900px){.lineup{font-size:14px}.dates{grid-template-columns:1fr}.sessions .columnas,[data-page=grupo] .columnas{display:block}.columnas aside{margin-top:30px}}
