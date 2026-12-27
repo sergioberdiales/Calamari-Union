@@ -235,3 +235,10 @@ h2+.jump{margin-top:22px}
 }
 #songtitle:has(+.guest){margin-bottom:10px}
 @media(max-width:740px){.player .guest{text-align:center}}
+
+#lyrics .instrumental{grid-column:1/-1;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
+#lyrics .instrumental .partName{min-width:16ch}
+#lyrics .changes{display:flex;flex-wrap:wrap;gap:8px 20px;font:700 17px/1.3 "Helvetica Neue",Arial,sans-serif;color:#af3512}
+#lyrics .changes b.sounding{color:white;background:#ad3613;border-radius:2px;box-shadow:0 0 0 3px #ad3613}
+#lyrics:has(.instrumental) .chordPair:not(.rest){min-width:0}
+#lyrics:has(.instrumental) button:not(.chorus){grid-column:1/-1}

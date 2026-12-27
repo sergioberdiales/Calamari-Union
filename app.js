@@ -33,8 +33,9 @@ const album=await fetch('album.json').then(r=>r.json())
 const pilot='habitacion-210'
 const selected=album.find(x=>x.id===params.get('tema'))?.id||pilot
 const first=selected===pilot
+const rotation=selected==='trayectoria-de-rotacion'
 const folder=first?'':'audio/'+selected+'/'
-const song=await fetch(folder+'tema.json?v=12').then(r=>r.json())
+const song=await fetch(folder+'tema.json?v=13').then(r=>r.json())
 function link(id,view){
  if(id===selected)return '#'+view
  return location.pathname+(id===pilot?'':'?tema='+id)+'#'+view
@@ -81,8 +82,11 @@ if(!first){
  disc.textContent=String(song.track).padStart(2,'0')
  $('.art').append(disc)
  for(const el of all('[data-tab=story],#story,#entries + .entry'))el.remove()
- $('#analysis h3').textContent='Tramos de práctica'
- $('.analysis article:last-child').innerHTML='<h3>Mediciones del MP3</h3><dl><dt>Duración</dt><dd>'+fmt(Math.round(duration))+'</dd><dt>Audio estéreo</dt><dd>44,1 kHz</dd><dt>Nivel RMS</dt><dd>'+song.rms+' dBFS</dd><dt>Correlación estéreo</dt><dd>'+song.correlation+'</dd><dt>Residuo relativo</dt><dd>'+song.residual+' dB</dd></dl><p>El residuo mide cuánto queda al restar a la mezcla la suma de las seis pistas antes de comprimirlas. Un valor bajo no garantiza que cada instrumento esté bien aislado.</p><p>Los tramos de 20 segundos sirven para ensayar y repetir fragmentos. El último se ajusta al final de la canción.</p>'
+ $('#analysis h3').textContent=song.cues?'Estructura aproximada':'Tramos de práctica'
+ $('.analysis article:last-child').innerHTML='<h3>Mediciones del MP3</h3><dl><dt>Duración</dt><dd>'+fmt(Math.round(duration))+'</dd><dt>Audio estéreo</dt><dd>44,1 kHz</dd><dt>Nivel RMS</dt><dd>'+song.rms+' dBFS</dd><dt>Correlación estéreo</dt><dd>'+song.correlation+'</dd><dt>Residuo relativo</dt><dd>'+song.residual+' dB</dd></dl><p>El residuo mide cuánto queda al restar a la mezcla la suma de las seis pistas antes de comprimirlas. Un valor bajo no garantiza que cada instrumento esté bien aislado.</p>'
+ const info=document.createElement('p')
+ info.textContent=song.cues?'Pulsa una sección para escucharla. Activa el bucle para repetirla.':'Los tramos de 20 segundos sirven para ensayar y repetir fragmentos. El último se ajusta al final de la canción.'
+ $('.analysis article:last-child').append(info)
 }
 const labels={vocals:['Voces','#b63c22'],guitar:['Guitarras','#12695f'],bass:['Bajo','#665193'],drums:['Batería','#a05a1a'],piano:['Piano','#2e6394'],other:['Otros','#615b51']}
 const tracks=Object.keys(labels)
@@ -257,8 +261,10 @@ function cue(parent,t,text){
  stamp.textContent=fmt(t);b.dataset.time=t;b.append(stamp,text);$(parent).append(b)
 }
 sections.forEach(([t,text])=>cue('#markers',t,text))
-if(first){
- song.lyrics.forEach((s,i)=>cue('#lyrics',sections[[2,3,4,6,7,8][i]][0],s))
+if(first||song.cues){
+ const cues=song.cues??[2,3,4,6,7,8].map(i=>sections[i][0])
+ song.lyrics.forEach((s,i)=>cue('#lyrics',cues[i],s))
+ if(rotation)$('#words .hint').textContent='Pulsa una estrofa para escucharla. Seguimos la letra de 2002 y repetimos el estribillo al final, como en el disco.'
 }else if(song.lyrics.length){
  $('#words h2').textContent=song.title
  $('#words .hint').textContent='Letra del documento «Canciones para Extraños» (2002).'+
@@ -302,14 +308,18 @@ if(song.discChords){
  note.textContent='Acordes estimados con IA. El 5 indica una quinta sin tercera y el signo ? marca una nota dudosa.'
  const reading=document.createElement('details')
  reading.innerHTML='<summary>Cómo se sacaron los acordes</summary><p class="hint">Partimos de una estimación con IA y completamos la transcripción con una revisión humana.</p>'
+ if(rotation){
+  note.textContent='Dos compases por acorde · 4/4 · unos 110 pulsos por minuto. En la introducción puedes practicar los adornos de la segunda cuerda.'
+  reading.querySelector('p').textContent='Estimación con IA a partir de la mezcla y las pistas separadas. Los acordes recogen la base para cantar. Las notas del bajo son una propuesta de acompañamiento. Pendiente de revisión por el grupo.'
+ }
  $('#lyrics').after(reading)
  const jumps=document.createElement('div')
  jumps.className='chorusJumps'
  controls.after(note,jumps)
  song.discChords.forEach((part,i)=>{
-  if(!part.bass)return
+  if(!part.bass||part.jump===false)return
   const playPart=document.createElement('button')
-  playPart.append(part.name+' · '+fmt(+blocks[i].dataset.time))
+  playPart.append(part.name.replace(/ · A$/,'')+' · '+fmt(+blocks[i].dataset.time))
   playPart.insertAdjacentHTML('afterbegin',icon('play',14))
   playPart.onclick=()=>{
    blocks[i].click()
@@ -330,6 +340,23 @@ if(song.discChords){
   jumps.hidden=!visible||!jumps.childElementCount
   $('#lyrics').classList.toggle('withChords',visible)
   const chords=[],bass=[]
+  for(const old of all('#lyrics .instrumental'))old.remove()
+  if(visible)for(const {section,after,changes} of song.instrumentals??[]){
+   const [time,name]=sections[section]
+   const button=document.createElement('button')
+   button.className='instrumental'
+   button.dataset.time=time
+   button.onclick=()=>jump(time,true)
+   const line=span('changes')
+   changes.forEach(([start,symbol],i)=>{
+    const label=document.createElement('b')
+    label.textContent=spell(symbol)
+    line.append(label)
+    chords.push({label,start,end:changes[i+1]?.[0]??sections[section+1]?.[0]??duration})
+   })
+   button.append(span('stamp',fmt(time)),span('partName',name),line)
+   $('#lyrics').insertBefore(button,blocks[after]??null)
+  }
   blocks.forEach((block,i)=>{
    const part=song.discChords[i]
    const verse=span('verse')
@@ -360,12 +387,12 @@ if(song.discChords){
    }
    if(visible&&part.bass){
     const panel=span('bassGuide')
-    panel.append(span('partName','Bajo · notas principales'))
+    panel.append(span('partName',rotation?'Bajo · fundamentales':'Bajo · notas principales'))
     const events=part.bass.flat()
     let n=0
     part.bass.forEach((line,j)=>{
      const row=span('bassLine')
-     row.append(span('passNumber',(j+1)+'ª vuelta'))
+     if(part.bass.length>1)row.append(span('passNumber',(j+1)+'ª vuelta'))
      for(const [start,symbol] of line){
       const label=span('bassNote',spell(symbol))
       label.title=start.toFixed(2).replace('.',',')+' s'
@@ -374,7 +401,7 @@ if(song.discChords){
      }
      panel.append(row)
     })
-    panel.append(span('bassTip','En la primera vuelta, mantén Sol5 en la guitarra mientras sube el bajo. En la segunda, ambos se quedan en Sol.'))
+    if(first)panel.append(span('bassTip','En la primera vuelta, mantén Sol5 en la guitarra mientras sube el bajo. En la segunda, ambos se quedan en Sol.'))
     verse.append(panel)
    }
    block.lastChild.replaceWith(verse)
@@ -419,8 +446,22 @@ if(song.arpeggio){
   }
  }
  const firstNote=patterns[0].starts[0][0]
- practice($('#wholeIntro'),0,firstNote-.04)
- practice($('#wholeArp'),firstNote-.04,secondPass-.04)
+ const {introEnd=firstNote-.04,start=firstNote-.04}=song.arpeggio
+ if(rotation){
+  $('#arpTitle').textContent='El rasgueo de la introducción'
+  $('#arpTitle + p').textContent='La segunda cuerda va del si al aire al do del primer traste. Practica primero ese movimiento y luego añade el rasgueo. Cada columna indica una posición, no todos los golpes de púa. La cuerda más fina está arriba y el 0 indica una cuerda al aire.'
+  $('#wholeIntro + span').textContent='0:00 – 0:17'
+  $('#figureTitle').textContent='La melodía del instrumental'
+  $('#figureTitle + p').textContent='En el minuto 2:54 entra una melodía aguda. Aquí tienes la primera vuelta adaptada para guitarra. Coloca el índice en el traste 10 y el anular en el 12. Sigue las columnas iluminadas para escuchar cuánto dura cada nota.'
+  $('#wholeArp + span').textContent='2:54 – 3:12'
+  $('#figures + p').textContent='Tablaturas estimadas con IA. Las posiciones son propuestas para practicar y están pendientes de revisión por el grupo.'
+  const skip=document.createElement('button')
+  skip.textContent='Ir a la melodía · 2:54'
+  skip.onclick=()=>$('#figureTitle').scrollIntoView()
+  $('#wholeIntro').parentElement.append(skip)
+ }
+ practice($('#wholeIntro'),0,introEnd)
+ practice($('#wholeArp'),start,secondPass===undefined?end:secondPass-.04)
  function phrase(group,index,opening){
   const card=document.createElement('article')
   const title=document.createElement('h3')
@@ -458,7 +499,7 @@ if(song.arpeggio){
    return column
   })
   const badge=document.createElement('span')
-  badge.textContent=opening?fmt(group.starts[0][0]):'× '+group.starts.filter(times=>times[0]<secondPass).length
+  badge.textContent=opening||secondPass===undefined?fmt(group.starts[0][0]):'× '+group.starts.filter(times=>times[0]<secondPass).length
   head.append(badge)
   card.append(head,sheet)
   if(group.tip){
@@ -469,8 +510,9 @@ if(song.arpeggio){
   }
   const control=document.createElement('button')
   control.textContent=opening?'Repetir frase '+(index+1):'Repetir figura '+(index+1)
-  const next=opening?(intro[index+1]?.starts[0][0]??firstNote):group.starts[1][0]
-  practice(control,group.starts[0][0]-.04,next-.04)
+  const groups=opening?intro:patterns
+  const next=group.starts[1]?.[0]??groups[index+1]?.starts[0][0]
+  practice(control,group.starts[0][0]-.04,next!==undefined?next-.04:opening?introEnd:end)
   card.append(control)
   $(opening?'#opening':'#figures').append(card)
   group.starts.forEach(times=>times.forEach((start,i)=>events.push({start,column:columns[i]})))
@@ -480,7 +522,7 @@ if(song.arpeggio){
  events.sort((a,b)=>a.start-b.start)
  let last
  followTab=t=>{
-  const current=t<end?events.findLast(event=>event.start<=t)?.column:null
+  const current=(t<introEnd||t>=start&&t<end)?events.findLast(event=>event.start<=t)?.column:null
   if(current!==last){
    last?.classList.remove('sounding')
    current?.classList.add('sounding')
