@@ -34,7 +34,7 @@ const pilot='habitacion-210'
 const selected=album.find(x=>x.id===params.get('tema'))?.id||pilot
 const first=selected===pilot
 const folder=first?'':'audio/'+selected+'/'
-const song=await fetch(folder+'tema.json?v=6').then(r=>r.json())
+const song=await fetch(folder+'tema.json?v=7').then(r=>r.json())
 function link(id,view){
  if(id===selected)return '#'+view
  return location.pathname+(id===pilot?'':'?tema='+id)+'#'+view
@@ -272,6 +272,60 @@ if(first){
 }else{
  $('[data-tab=words]').remove()
  $('#words').remove()
+}
+if(song.chords){
+ const controls=document.createElement('div'),note=document.createElement('p')
+ controls.className='chordControls'
+ note.className='hint'
+ note.textContent='Acompañamiento sencillo estimado con IA. Los cambios son aproximados.'
+ if(first)note.textContent+=' Mantén cada acorde cuatro pulsos. En el estribillo toca Re antes de cantar. Si5 (B5) se toca con si y fa♯, sin tercera.'
+ const blocks=all('#lyrics > *')
+ let visible=true,latin=true
+ const names={A:'La',B:'Si',C:'Do',D:'Re',E:'Mi',F:'Fa',G:'Sol'}
+ function option(label,action){
+  const button=document.createElement('button')
+  button.textContent=label
+  button.onclick=()=>{action();renderChords()}
+  controls.append(button)
+  return button
+ }
+ const toggle=option('Acordes',()=>visible=!visible)
+ const notation=option('Do Re Mi',()=>latin=!latin)
+ $('#lyrics').before(controls,note)
+ function renderChords(){
+  set(toggle,visible)
+  notation.hidden=note.hidden=!visible
+  notation.textContent=latin?'Usar A B C':'Usar Do Re Mi'
+  $('#lyrics').classList.toggle('withChords',visible)
+  blocks.forEach((block,i)=>{
+   const verse=document.createElement('span')
+   verse.className='verse'
+   if(!visible)verse.textContent=song.lyrics[i]
+   else for(const line of song.chords[i].split('\n')){
+    const row=document.createElement('span')
+    row.className='lyricLine'
+    for(const word of line.split(' ')){
+     if(row.childNodes.length)row.append(' ')
+     const unit=document.createElement('span')
+     unit.className='lyricWord'
+     for(const part of word.split(/(?=\[)/)){
+      const match=part.match(/^\[(.+?)\](.*)$/)
+      if(!match){unit.append(part);continue}
+      const [,symbol,text]=match
+      const pair=document.createElement('span'),label=document.createElement('b')
+      label.textContent=latin?names[symbol[0]]+symbol.slice(1):symbol
+      pair.className='chordPair'
+      pair.append(label,text||'\u00a0')
+      unit.append(pair)
+     }
+     row.append(unit)
+    }
+    verse.append(row)
+   }
+   block.lastChild.replaceWith(verse)
+  })
+ }
+ renderChords()
 }
 for(const b of all('[data-time]'))b.onclick=()=>{
  jump(+b.dataset.time,true)

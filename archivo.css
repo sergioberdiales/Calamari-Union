@@ -146,3 +146,22 @@ h2+.jump{margin-top:22px}
 #lyrics:has(p){display:block;max-width:48rem}
 #words details{border-top:1px solid var(--line);padding-top:18px}
 #words summary{cursor:pointer;color:var(--red);margin-bottom:18px}
+
+.chordControls{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.chordControls button{border:1px solid var(--line);border-radius:5px;padding:0 14px;font-size:15px;min-height:42px}
+.chordControls button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.chordControls button[aria-pressed=true]::before{content:"✓"}
+.chordControls + .hint{max-width:65ch}
+#lyrics .verse,#lyrics .verse span{font:inherit;color:inherit}
+#lyrics.withChords button{align-items:flex-start;color:var(--ink);border-top:1px solid var(--line);padding-top:12px;width:100%}
+#lyrics.withChords button.active{border-color:var(--red)}
+#lyrics.withChords button>span:first-child{margin-top:4px}
+#lyrics .lyricLine{display:block}
+#lyrics .lyricWord{display:inline-block;white-space:nowrap;padding-top:1.15em}
+#lyrics .chordPair{display:inline-block;position:relative;min-width:1.22em}
+#lyrics .chordPair:has(+.chordPair){min-width:2em}
+#lyrics .chordPair b{position:absolute;bottom:100%;left:0;font:700 .77em/1.1 "Helvetica Neue",Arial,sans-serif;color:#af3512}
+@media(max-width:680px){
+ #lyrics.withChords button{display:block;font-size:18px}
+ #lyrics.withChords button>span:first-child{display:block;margin:0 0 8px}
+}
