@@ -34,7 +34,7 @@ const pilot='habitacion-210'
 const selected=album.find(x=>x.id===params.get('tema'))?.id||pilot
 const first=selected===pilot
 const folder=first?'':'audio/'+selected+'/'
-const song=await fetch(folder+'tema.json?v=10').then(r=>r.json())
+const song=await fetch(folder+'tema.json?v=11').then(r=>r.json())
 function link(id,view){
  if(id===selected)return '#'+view
  return location.pathname+(id===pilot?'':'?tema='+id)+'#'+view
@@ -48,6 +48,12 @@ $('#songtitle').textContent=song.title
 $('#album').textContent=song.album
 $('#track').textContent='Pista '+song.track
 $('#currentTitle').textContent=song.title
+if(first||selected==='planes'){
+ const guest=document.createElement('p')
+ guest.className='hint guest'
+ guest.textContent='Voz invitada · Cristina (Luftballons)'+(first?' dobla a Pedro en los estribillos.':'')
+ $('#songtitle').after(guest)
+}
 $('.playing span').firstChild.textContent=song.title
 $('.progress span:last-child').textContent=$('#total').textContent
 for(const item of album){
@@ -158,7 +164,7 @@ async function run(){
   status.textContent=rate===1?'':'La velocidad también cambia la afinación.'
  }catch(err){
   if(version===id){stop();status.textContent='Error al cargar el audio. Vuelve a pulsar reproducir.'}
- }finally{if(version===id){loading=false;button()}}
+ }finally{if(version===id){loading=false;button();draw()}}
 }
 function pause(){
  version++
@@ -191,6 +197,7 @@ $('#loop').onclick=()=>{
  const i=section(time())
  loop=loop?null:[sections[i][0],sections[i+1]?.[0]??duration]
  set($('#loop'),!!loop)
+ draw()
  if(playing||loading)run()
 }
 $('#speed').onchange=e=>{
@@ -295,7 +302,7 @@ if(song.discChords){
  note.textContent='Acordes estimados con IA. El 5 indica una quinta sin tercera y el signo ? marca una nota dudosa.'
  const reading=document.createElement('details')
  reading.innerHTML='<summary>Cómo se sacaron los acordes</summary><p class="hint">Partimos de una estimación con IA. Los tiempos y las notas del bajo son aproximados.</p>'
- if(first)reading.querySelector('p').textContent+=' Sergio corrigió los estribillos. Recuerda tocar quintas, probablemente doblando la fundamental a la octava durante toda la vuelta. En el preestribillo proponemos Si menor (Bm) por el re agudo que se oye sobre el si.'
+ if(first)reading.querySelector('p').textContent+=' Sergio indica Si menor en las estrofas y corrigió los estribillos. Recuerda tocar quintas, probablemente doblando la fundamental a la octava durante toda la vuelta. En el preestribillo proponemos Si menor (Bm) por el re agudo que se oye sobre el si.'
  $('#lyrics').after(reading)
  const jumps=document.createElement('div')
  jumps.className='chorusJumps'
@@ -387,6 +394,113 @@ if(song.discChords){
  }
  renderChords()
 }
+let followTab=()=>{}
+if(song.arpeggio){
+ const {intro,patterns,secondPass,end}=song.arpeggio
+ const tabSection=$('#arpegio')
+ tabSection.hidden=false
+ const shortcut=document.createElement('a')
+ shortcut.href='#arpegio'
+ shortcut.append('Ver tablatura ↓')
+ $('.chorusJumps').append(shortcut)
+ const events=[],practiceButtons=[]
+ function practice(control,start,stop){
+  const label=control.textContent,range=[start,stop]
+  practiceButtons.push({control,range,label})
+  control.onclick=()=>{
+   const finish=loop===range&&(playing||loading)
+   pause()
+   loop=finish?null:range
+   set($('#loop'),!!loop)
+   if(!finish){
+    base=start
+    run()
+   }
+   draw()
+  }
+ }
+ $('#openLead').onclick=()=>{
+  $('#beforeArp').open=true
+  $('#beforeArp summary').focus({preventScroll:true})
+  $('#beforeArp').scrollIntoView()
+ }
+ const firstNote=patterns[0].starts[0][0]
+ practice($('#wholeIntro'),0,firstNote-.04)
+ practice($('#wholeArp'),firstNote-.04,secondPass-.04)
+ function phrase(group,index,opening){
+  const card=document.createElement('article')
+  const title=document.createElement('h3')
+  title.textContent=group.title
+  const head=document.createElement('div')
+  head.className='tabHeading'
+  head.append(title)
+  const sheet=document.createElement('div')
+  sheet.className='tabSheet'
+  const tuning=['Mi','Si','Sol','Re','La','Mi']
+  const names=document.createElement('div')
+  names.setAttribute('aria-hidden','true')
+  for(const name of tuning){
+   const line=document.createElement('span')
+   line.textContent=name
+   names.append(line)
+  }
+  sheet.append(names)
+  const columns=group.frets.map(frets=>{
+   const column=document.createElement('div')
+   column.className='tabColumn'
+   column.setAttribute('role','img')
+   column.setAttribute('aria-label',Object.entries(frets).map(([string,fret])=>
+    'Cuerda '+string+(fret?', traste '+fret:' al aire')).join(' y '))
+   tuning.forEach((name,i)=>{
+    const line=document.createElement('span')
+    if(frets[i+1]!==undefined){
+     const n=document.createElement('b')
+     n.textContent=frets[i+1]
+     line.append(n)
+    }
+    column.append(line)
+   })
+   sheet.append(column)
+   return column
+  })
+  const badge=document.createElement('span')
+  badge.textContent=opening?fmt(group.starts[0][0]):'× '+group.starts.filter(times=>times[0]<secondPass).length
+  head.append(badge)
+  card.append(head,sheet)
+  if(group.tip){
+   const hint=document.createElement('p')
+   hint.className='hint'
+   hint.textContent=group.tip
+   card.append(hint)
+  }
+  const control=document.createElement('button')
+  control.textContent=opening?'Repetir frase '+(index+1):'Repetir figura '+(index+1)
+  const next=opening?(intro[index+1]?.starts[0][0]??firstNote):group.starts[1][0]
+  practice(control,group.starts[0][0]-.04,next-.04)
+  card.append(control)
+  $(opening?'#opening':'#figures').append(card)
+  group.starts.forEach(times=>times.forEach((start,i)=>events.push({start,column:columns[i]})))
+ }
+ intro.forEach((group,i)=>phrase(group,i,true))
+ patterns.forEach((group,i)=>phrase(group,i,false))
+ events.sort((a,b)=>a.start-b.start)
+ let last
+ followTab=t=>{
+  const current=t<end?events.findLast(event=>event.start<=t)?.column:null
+  if(current!==last){
+   last?.classList.remove('sounding')
+   current?.classList.add('sounding')
+   last=current
+  }
+  for(const {control,range,label} of practiceButtons){
+   const active=loop===range&&(playing||loading)
+   if(control.hasAttribute('aria-pressed')&&pressed(control)===active)continue
+   set(control,active)
+   control.innerHTML=icon(active?'pause':'repeat',16)
+   control.append(active?'Detener':label)
+  }
+ }
+}
 for(const b of all('[data-time]'))b.onclick=()=>{
  jump(+b.dataset.time,true)
 }
@@ -414,6 +528,7 @@ function wave(canvas,key,t,color){
 function draw(){
  const t=time(),i=section(t)
  followChords(t)
+ followTab(t)
  seek.value=t;seek.setAttribute('aria-valuetext',fmt(t))
  $('#elapsed').textContent=fmt(t)
  $('#position').value=t
@@ -553,7 +668,7 @@ $('#forward').onclick=()=>$('#next').click()
 $('#back').onclick=()=>$('#prev').click()
 $('.mixerLink').innerHTML=icon('mix',22)
 button()
-const routes={laboratorio:'mix',letra:'words',historia:'story',analisis:'analysis',notes:'notes','habitacion-210':'story'}
+const routes={laboratorio:'mix',letra:'words',...(song.arpeggio?{arpegio:'words'}:{}),historia:'story',analisis:'analysis',notes:'notes','habitacion-210':'story'}
 const pages=all('[data-page]')
 const menu=$('#menu')
 function toggleMenu(open){
@@ -588,7 +703,8 @@ function showPage(){
  toggleMenu(false)
  heading.tabIndex=-1
  heading.focus({preventScroll:true})
- if(isSong&&key!=='habitacion-210')$('.tabs').scrollIntoView()
+ if(key==='arpegio'&&song.arpeggio)$('#arpegio').scrollIntoView()
+ else if(isSong&&key!=='habitacion-210')$('.tabs').scrollIntoView()
  else window.scrollTo(0,0)
  draw()
 }
