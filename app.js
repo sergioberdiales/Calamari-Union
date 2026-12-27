@@ -34,7 +34,7 @@ const pilot='habitacion-210'
 const selected=album.find(x=>x.id===params.get('tema'))?.id||pilot
 const first=selected===pilot
 const folder=first?'':'audio/'+selected+'/'
-const song=await fetch(folder+'tema.json?v=9').then(r=>r.json())
+const song=await fetch(folder+'tema.json?v=10').then(r=>r.json())
 function link(id,view){
  if(id===selected)return '#'+view
  return location.pathname+(id===pilot?'':'?tema='+id)+'#'+view
@@ -274,40 +274,33 @@ if(first){
  $('#words').remove()
 }
 let followChords=()=>{}
-if(song.chords){
- const controls=document.createElement('div'),note=document.createElement('p')
+if(song.discChords){
+ $('#words h2').textContent=$('[data-tab=words] span').textContent='Letra y acordes'
+ const controls=document.createElement('div')
  controls.className='chordControls'
- note.className='hint'
+ controls.innerHTML=`
+  <label><input type="checkbox" checked id="showChords" aria-controls="lyrics"> Mostrar acordes</label>
+  <label>Notación <select id="notation">
+   <option value="latin">Do, Re, Mi</option>
+   <option value="letters">C, D, E</option>
+  </select></label>`
+ $('#lyrics').before(controls)
+ const toggle=$('#showChords'), notation=$('#notation')
+ toggle.onchange=notation.onchange=renderChords
  const blocks=all('#lyrics > *')
  const names={A:'La',B:'Si',C:'Do',D:'Re',E:'Mi',F:'Fa',G:'Sol'}
- let view=song.discChords && params.get('version')==='disco'?'disco':'simple'
- let latin=true
- const spell=symbol=>(latin?names[symbol[0]]:symbol[0])+symbol.slice(1).replace('#','♯').replace('b','♭')
- function option(label,action){
-  const button=document.createElement('button')
-  button.textContent=label
-  button.onclick=()=>{action();renderChords()}
-  controls.append(button)
-  return button
- }
- const modes=[['plain','Solo letra'],['simple','Sencilla']]
- if(song.discChords)modes.push(['disco','Disco'])
- const choices=modes.map(([id,label])=>option(label,()=>{
-  view=id
-  const url=new URL(location.href)
-  if(view==='disco')url.searchParams.set('version','disco')
-  else url.searchParams.delete('version')
-  history.replaceState(null,'',url)
- }))
- const notation=option('Usar A B C',()=>latin=!latin)
- $('#lyrics').before(controls,note)
- const reading=document.createElement('p')
- reading.className='hint discReading'
- if(first)reading.textContent='En los estribillos, Sergio recuerda tocar su parte en quintas, probablemente doblando la fundamental a la octava durante toda la vuelta. En el preestribillo proponemos Si menor (Bm) por el re agudo que se oye sobre el si.'
+ const spell=symbol=>(notation.value==='latin'?names[symbol[0]]:symbol[0])+symbol.slice(1).replace('#','♯').replace('b','♭')
+ const note=document.createElement('p')
+ note.className='hint chordHint'
+ note.textContent='Acordes estimados con IA. El 5 indica una quinta sin tercera y el signo ? marca una nota dudosa.'
+ const reading=document.createElement('details')
+ reading.innerHTML='<summary>Cómo se sacaron los acordes</summary><p class="hint">Partimos de una estimación con IA. Los tiempos y las notas del bajo son aproximados.</p>'
+ if(first)reading.querySelector('p').textContent+=' Sergio corrigió los estribillos. Recuerda tocar quintas, probablemente doblando la fundamental a la octava durante toda la vuelta. En el preestribillo proponemos Si menor (Bm) por el re agudo que se oye sobre el si.'
+ $('#lyrics').after(reading)
  const jumps=document.createElement('div')
  jumps.className='chorusJumps'
- note.after(reading,jumps)
- song.discChords?.forEach((part,i)=>{
+ controls.after(note,jumps)
+ song.discChords.forEach((part,i)=>{
   if(!part.bass)return
   const playPart=document.createElement('button')
   playPart.append(part.name+' · '+fmt(+blocks[i].dataset.time))
@@ -326,26 +319,19 @@ if(song.chords){
   return el
  }
  function renderChords(){
-  const visible=view!=='plain',detailed=view==='disco'
-  choices.forEach((button,i)=>set(button,modes[i][0]===view))
-  notation.hidden=note.hidden=!visible
-  reading.hidden=!detailed||!reading.textContent
-  jumps.hidden=!detailed||!jumps.childElementCount
-  notation.textContent=latin?'Usar A B C':'Usar Do Re Mi'
-  note.textContent='Acompañamiento sencillo estimado con IA. Los cambios son aproximados.'
-  if(first)note.textContent+=' Mantén cada acorde cuatro pulsos. En el estribillo toca Re antes de cantar. Si5 (B5) se toca con si y fa♯, sin tercera.'
-  if(detailed)note.textContent='Cifrado estimado con IA y corregido por Sergio en los estribillos. Los tiempos y el bajo son aproximados. El 5 indica una quinta sin tercera y el signo ? señala un paso dudoso.'
+  const visible=toggle.checked
+  notation.parentElement.hidden=note.hidden=reading.hidden=!visible
+  jumps.hidden=!visible||!jumps.childElementCount
   $('#lyrics').classList.toggle('withChords',visible)
-  $('#lyrics').classList.toggle('discView',detailed)
   const chords=[],bass=[]
   blocks.forEach((block,i)=>{
-   const part=detailed?song.discChords[i]:null
+   const part=song.discChords[i]
    const verse=span('verse')
-   block.classList.toggle('chorus',!!part?.bass)
-   if(part)verse.append(span('partName',part.name))
+   block.classList.toggle('chorus',visible&&!!part.bass)
+   if(visible)verse.append(span('partName',part.name))
    let index=0
    if(!visible)verse.textContent=song.lyrics[i]
-   else for(const line of part?.lines??song.chords[i].split('\n')){
+   else for(const line of part.lines){
     const row=span('lyricLine')
     for(const word of line.split(' ')){
      if(row.childNodes.length)row.append(' ')
@@ -356,11 +342,9 @@ if(song.chords){
       const [,symbol,text]=match
       const pair=span(text?'chordPair':'chordPair rest'),label=document.createElement('b')
       label.textContent=spell(symbol)
-      if(part){
-       const start=part.times[index++]
-       label.title=start.toFixed(2).replace('.',',')+' s'
-       chords.push({label,start,end:part.times[index]??part.end})
-      }
+      const start=part.times[index++]
+      label.title=start.toFixed(2).replace('.',',')+' s'
+      chords.push({label,start,end:part.times[index]??part.end})
       pair.append(label,text||'\u00a0')
       unit.append(pair)
      }
@@ -368,7 +352,7 @@ if(song.chords){
     }
     verse.append(row)
    }
-   if(part?.bass){
+   if(visible&&part.bass){
     const panel=span('bassGuide')
     panel.append(span('partName','Bajo · notas principales'))
     const events=part.bass.flat()
