@@ -133,3 +133,12 @@ h2+.jump{margin-top:22px}
 .lineup{grid-template-columns:auto auto}.lineup dd{padding-left:12px;color:var(--gray)}
 #session-notes #entries + .entry{display:none}
 @media(max-width:900px){.lineup{font-size:14px}.dates{grid-template-columns:1fr}.sessions .columnas,[data-page=grupo] .columnas{display:block}.columnas aside{margin-top:30px}}
+.picker{display:flex;align-items:center;gap:14px;color:var(--gray);font-size:14px;margin-bottom:12px}
+.picker select{min-width:0;max-width:100%;font-size:15px}
+.art .record{width:91%;display:grid;place-items:center;color:var(--paper);font:600 26px Menlo,monospace}
+#catalog span,#notebooks span{white-space:nowrap;font:14px Menlo,monospace;color:var(--red)}
+.crumb{flex-wrap:wrap}
+.player,.playing span{min-width:0}
+#songtitle{overflow-wrap:anywhere}
+.portlinks{flex-wrap:wrap;row-gap:12px}
+@media(max-width:740px){.art .record{width:135px;margin:auto;font-size:16px}.portlinks{column-gap:14px}.playing span{font-size:13px}}

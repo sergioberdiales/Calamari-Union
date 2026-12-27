@@ -28,7 +28,17 @@ for(const el of all('[data-i]')){
  el.insertAdjacentHTML('afterbegin',icon(el.dataset.i,el.id==='play'?26:20))
  if(el.title)el.setAttribute('aria-label',el.title)
 }
-const song=await fetch('tema.json').then(r=>r.json())
+const params=new URLSearchParams(location.search)
+const album=await fetch('album.json').then(r=>r.json())
+const pilot='habitacion-210'
+const selected=album.find(x=>x.id===params.get('tema'))?.id||pilot
+const first=selected===pilot
+const folder=first?'':'audio/'+selected+'/'
+const song=await fetch(folder+'tema.json').then(r=>r.json())
+function link(id,view){
+ if(id===selected)return '#'+view
+ return location.pathname+(id===pilot?'':'?tema='+id)+'#'+view
+}
 const {duration,sections,waves}=song
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 const seek=$('#seek'), play=$('#play'), status=$('#status')
@@ -37,6 +47,37 @@ $('#total').textContent=fmt(Math.round(duration))
 $('#songtitle').textContent=song.title
 $('#album').textContent=song.album
 $('#track').textContent='Pista '+song.track
+$('#currentTitle').textContent=song.title
+$('.playing span').firstChild.textContent=song.title
+$('.progress span:last-child').textContent=$('#total').textContent
+for(const item of album){
+ const name=String(item.track).padStart(2,'0')+'　'+item.title
+ $('#choose').add(new Option(name,item.id,false,item.id===selected))
+ for(const [target,view,detail] of [['#catalog','laboratorio',fmt(Math.round(item.duration))],['#notebooks','notes','Notas']]){
+  const a=document.createElement('a'),span=document.createElement('span')
+  a.className='jump'
+  a.href=link(item.id,view)
+  span.textContent=detail+'　↗'
+  a.append(name,span)
+  $(target).append(a)
+ }
+}
+$('#choose').onchange=e=>location.assign(link(e.target.value,'laboratorio'))
+if(!first){
+ for(const a of all('.feature a:not([href="#extranos"]),a[href="#historia"],a[href="#letra"],[data-page=archivo] a[href="#analisis"]')){
+  a.href=link(pilot,a.hash.slice(1))
+ }
+ $('.playing').href='#laboratorio'
+ $('.playing img').hidden=true
+ $('.art').replaceChildren()
+ const disc=document.createElement('div')
+ disc.className='record'
+ disc.textContent=String(song.track).padStart(2,'0')
+ $('.art').append(disc)
+ for(const el of all('[data-tab=words],[data-tab=story],#story,#words,#entries + .entry'))el.remove()
+ $('#analysis h3').textContent='Tramos de práctica'
+ $('.analysis article:last-child').innerHTML='<h3>Mediciones del MP3</h3><dl><dt>Duración</dt><dd>'+fmt(Math.round(duration))+'</dd><dt>Audio estéreo</dt><dd>44,1 kHz</dd><dt>Nivel RMS</dt><dd>'+song.rms+' dBFS</dd><dt>Correlación estéreo</dt><dd>'+song.correlation+'</dd><dt>Residuo relativo</dt><dd>'+song.residual+' dB</dd></dl><p>El residuo mide cuánto queda al restar a la mezcla la suma de las seis pistas antes de comprimirlas. Un valor bajo no garantiza que cada instrumento esté bien aislado.</p><p>Los tramos de 20 segundos sirven para ensayar y repetir fragmentos. El último se ajusta al final de la canción.</p>'
+}
 const labels={vocals:['Voces','#b63c22'],guitar:['Guitarras','#12695f'],bass:['Bajo','#665193'],drums:['Batería','#a05a1a'],piano:['Piano','#2e6394'],other:['Otros','#615b51']}
 const tracks=Object.keys(labels)
 const pressed=el=>el.getAttribute('aria-pressed')==='true'
@@ -60,7 +101,7 @@ function stop(){
  playing=false
 }
 async function load(k){
- if(!buffers[k])buffers[k]=fetch(k+'.flac').then(r=>{
+ if(!buffers[k])buffers[k]=fetch(folder+k+(first?'.flac':'.mp3')).then(r=>{
   if(!r.ok)throw Error(k)
   return r.arrayBuffer()
  }).then(b=>ctx.decodeAudioData(b)).catch(e=>{delete buffers[k];throw e})
@@ -261,8 +302,8 @@ draw()
 const repo='sergioberdiales/Calamari-Union', github='https://github.com/'+repo
 let albumNotes=false
 const notebook=$('.notebook')
-const noteKey=()=>albumNotes?'extranos-estudio-nota-v1':'habitacion-210-nota-v1'
-const prefix=()=>albumNotes?'[Extraños · Grabación]':'[Habitación 210]'
+const noteKey=()=>albumNotes?'extranos-estudio-nota-v1':selected+'-nota-v1'
+const prefix=()=>albumNotes?'[Extraños · Grabación]':'['+song.title+']'
 const kind=$('#kind'),author=$('#author'),message=$('#message'),feedback=$('#feedback')
 let mark=null
 function formatMark(t){return fmt(t)+'.'+Math.floor(t*10+1e-6)%10}
@@ -298,7 +339,8 @@ $('#mark').onclick=()=>{mark=Math.floor(time()*10)/10;save()}
 $('#clearMark').onclick=()=>{mark=null;save()}
 function content(){
  const url=new URL(location.pathname,location.origin)
- url.hash=albumNotes?'grabacion':'habitacion-210'
+ if(!albumNotes&&!first)url.searchParams.set('tema',selected)
+ url.hash=albumNotes?'grabacion':first?'habitacion-210':'laboratorio'
  if(mark!==null)url.searchParams.set('t',mark)
  return [author.value.trim()?'Firma · '+author.value.trim():'',message.value.trim(),
          (albumNotes?'Grabación':mark===null?'Canción':formatMark(mark))+' · '+url.href].filter(Boolean).join('\n\n')
@@ -402,7 +444,7 @@ function showPage(){
   if(a.hash==='#'+active)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
  }
- if(isSong)tab(routes[key])
+ if(isSong)tab($('#'+routes[key])?routes[key]:'mix')
  if(key==='notes'||key==='notas-grabacion'){scopeNotes(key==='notas-grabacion');refresh()}
  const heading=$('[data-page]:not([hidden]) h1')
  document.title=page==='inicio'?'Calamari Union · Archivo musical':heading.textContent+' · Calamari Union'
@@ -413,10 +455,9 @@ function showPage(){
  else window.scrollTo(0,0)
  draw()
 }
-const params=new URLSearchParams(location.search)
 if(params.has('t')&&Number.isFinite(+params.get('t'))){
  jump(+params.get('t'))
- if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#habitacion-210')
+ if(!location.hash)history.replaceState(null,'',location.pathname+location.search+(first?'#habitacion-210':'#laboratorio'))
 }
 window.addEventListener('hashchange',showPage)
 showPage()

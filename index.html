@@ -10,7 +10,7 @@
 <meta property="og:description" content="Desde Gijón. La historia del grupo, sus grabaciones y un laboratorio para escuchar cada instrumento.">
 <title>Calamari Union · Archivo musical</title>
 <link rel="stylesheet" href="estilo.css?v=4">
-<link rel="stylesheet" href="archivo.css?v=4">
+<link rel="stylesheet" href="archivo.css?v=5">
 <body>
 <header><div class="wrap">
 <a class="brand" href="#inicio"><svg width="48" height="38" viewBox="0 0 48 38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"><path d="M3 19v3m6-11v16m6-22v28m6-23v18m6-24v30m6-24v18m6-14v10m6-7v4"/></g></svg>Calamari Union</a>
@@ -27,7 +27,7 @@
 <div class="meta"><i></i>Gijón, Asturias</div>
 <h1>Calamari<br>Union</h1>
 <p>Cinco músicos, dos guitarras y una historia<br>que empezó a principios de los noventa.</p>
-<div class="portlinks"><button class="listen" data-toggle>Escuchar ahora</button><a href="#grupo">Conocer al grupo ↗</a></div>
+<div class="portlinks"><button class="listen" data-toggle>Escuchar ahora</button><a href="#grupo">Conocer al grupo ↗</a><a href="#extranos">Disco completo ↗</a></div>
 </div></div>
 <div class="wrap">
 <div class="feature">
@@ -74,7 +74,7 @@
 <a class="session-link" href="#grabacion"><small>Noviembre de 2002</small><strong>La grabación de Extraños ↗</strong>De Mundo Sonoro en Gijón a Odds Sur en El Puerto de Santa María.</a>
 </article><aside><h2>Créditos</h2><dl><dt>Grupo</dt><dd>Calamari Union</dd><dt>Producción y mezcla</dt><dd>Paco Loco</dd><dt>Sello</dt><dd>Norte Sur Records</dd><dt>Referencia</dt><dd>NS2028</dd></dl></aside></div>
 <h2>Canciones en el archivo</h2>
-<a class="jump" href="#habitacion-210">11　Habitación 210 <span>4:19　↗</span></a>
+<p class="hint">Elige una canción para escuchar la mezcla o trabajar con sus seis pistas estimadas.</p><div id="catalog"></div>
 </section>
 <section class="wrap spread sessions" data-page="grabacion" hidden>
 <a class="meta" href="#extranos">← Extraños</a>
@@ -110,9 +110,9 @@
 <div id="session-notes"></div></section>
 <section class="wrap spread" data-page="archivo" hidden>
 <div class="meta">Documentos y testimonios</div><h1>Archivo</h1>
-<p class="intro">La primera pieza del archivo es una copia en MP3 de «Habitación 210». A partir de ella se han preparado las escuchas por pistas y los gráficos de la canción.</p>
+<p class="intro">Las doce canciones de «Extraños» proceden de copias en MP3. Cada una tiene una mesa de mezclas con seis pistas estimadas por IA.</p>
 <a class="jump" href="#grabacion">La grabación de Extraños · Gijón y Cádiz <span>↗</span></a>
-<a class="jump" href="#habitacion-210">Grabación · Habitación 210 <span>↗</span></a>
+<a class="jump" href="#extranos">Extraños · Las doce canciones <span>↗</span></a>
 <a class="jump" href="#letra">Letra · Habitación 210 <span>↗</span></a>
 <a class="jump" href="#analisis">Análisis · Espectrograma y evolución del pulso <span>↗</span></a>
 <a class="jump" href="#historia">Testimonio · La habitación de Angers <span>↗</span></a>
@@ -122,10 +122,10 @@
 <div class="meta">Memoria compartida</div><h1>Cuaderno del grupo</h1>
 <p class="intro">El grupo puede compartir recuerdos de la grabación del disco o comentar un momento concreto de una canción.</p>
 <a href="#notas-grabacion" class="jump">Extraños · Cuaderno de estudio <span>Ver y escribir notas ↗</span></a>
-<a href="#notes" class="jump">Extraños · Habitación 210 <span>Ver y escribir notas ↗</span></a>
+<div id="notebooks"></div>
 </section>
 <section class="wrap" data-page="tema" hidden>
-<div class="crumb"><a href="#discografia">Discografía</a> / <a href="#extranos">Extraños</a> / Habitación 210</div>
+<div class="crumb"><a href="#discografia">Discografía</a> / <a href="#extranos">Extraños</a> / <span id="currentTitle">Habitación 210</span></div>
 <section class="hero">
 <div class="art"><div class="vinyl"></div><img src="angers.jpg" alt="Ilustración provisional de una residencia bajo un sol rojo, generada con IA"></div>
 <div class="player">
@@ -145,6 +145,7 @@
 <div id="status" role="status"></div>
 </div>
 </section>
+<label class="picker">Extraños <select id="choose" aria-label="Cambiar de canción"></select></label>
 <div class="tabs" aria-label="Contenido de la canción">
 <button data-tab="mix" data-i="mix" aria-pressed="true">Laboratorio</button>
 <button data-tab="words" data-i="text">Letra</button>
@@ -154,7 +155,7 @@
 </div>
 <section id="mix" class="panel">
 <div class="mixhead"><h2>Mesa de mezclas</h2><div class="switch"><button id="original" aria-pressed="true">Original</button><button id="stems" aria-pressed="false">Por pistas</button></div><button id="reset" data-i="reset">Restablecer</button></div>
-<p class="hint">Pistas estimadas con IA · <b>S</b> para escuchar en solo y <b>M</b> para silenciar.</p>
+<p class="hint">Pistas estimadas con IA. Puede haber filtraciones entre canales. La etiqueta «Piano» no confirma que se tocara ese instrumento. <b>S</b> para escuchar en solo y <b>M</b> para silenciar.</p>
 <div id="rows"></div>
 <p class="hint">HTDemucs agrupa las dos guitarras y las voces. La salida «Piano» contiene sonidos que el modelo clasificó así. Su presencia en el estudio sigue sin confirmar.</p>
 </section>
@@ -204,5 +205,5 @@
 <a class="mixerLink" href="#laboratorio" aria-label="Ir a la mesa de mezclas"></a>
 </div>
 </aside>
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 </body></html>
