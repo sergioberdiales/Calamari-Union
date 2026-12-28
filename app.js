@@ -35,7 +35,7 @@ const selected=album.find(x=>x.id===params.get('tema'))?.id||pilot
 const first=selected===pilot
 const rotation=selected==='trayectoria-de-rotacion'
 const folder=first?'':'audio/'+selected+'/'
-const song=await fetch(folder+'tema.json?v=16').then(r=>r.json())
+const song=await fetch(folder+'tema.json?v=17').then(r=>r.json())
 function link(id,view){
  if(id===selected)return '#'+view
  return location.pathname+(id===pilot?'':'?tema='+id)+'#'+view
@@ -292,7 +292,7 @@ if(first||song.cues){
 }
 if(song.variant){
   const detail=document.createElement('details'),summary=document.createElement('summary')
-  summary.textContent='Ver la estrofa distinta de la segunda versión'
+  summary.textContent='Ver la estrofa de la segunda versión que se canta al final'
   detail.append(summary)
   const extra=document.createElement('p')
   extra.textContent=song.variant
@@ -326,6 +326,7 @@ if(song.discChords){
  reading.innerHTML='<summary>Cómo se sacaron los acordes</summary><p class="hint">Partimos de una estimación con IA y completamos la transcripción con una revisión humana.</p>'
  if(rotation||song.chordNote){
   note.textContent=song.chordNote??'Dos compases por acorde · 4/4 · unos 110 pulsos por minuto. En la introducción puedes practicar los adornos de la segunda cuerda.'
+  if(song.arpeggio?.introStart!=null)note.textContent+=' Estimación con IA pendiente de revisión.'
   reading.querySelector('p').textContent='Estimación con IA a partir de la mezcla y las pistas separadas. Los acordes sirven para acompañar la voz con la guitarra. Pendiente de revisión por el grupo.'
  }
  $('#lyrics').after(reading)
@@ -557,7 +558,7 @@ if(song.arpeggio){
   control.textContent=opening?'Repetir frase '+(index+1):'Repetir figura '+(index+1)
   const groups=opening?intro:patterns
   const next=group.starts[1]?.[0]??groups[index+1]?.starts[0][0]
-  practice(control,group.starts[0][0]-.04,next!==undefined?next-.04:opening?introEnd:end)
+  practice(control,Math.max(0,group.starts[0][0]-.04),next!==undefined?next-.04:opening?introEnd:end)
   card.append(control)
   $(opening?'#opening':'#figures').append(card)
   group.starts.forEach(times=>times.forEach((start,i)=>events.push({start,column:columns[i]})))
@@ -567,7 +568,7 @@ if(song.arpeggio){
  events.sort((a,b)=>a.start-b.start)
  let last
  followTab=t=>{
-  const current=(t<introEnd||t>=start&&t<end)?events.findLast(event=>event.start<=t)?.column:null
+  const current=events.findLast(event=>event.start<=t&&(event.start<introEnd?t<introEnd:t>=start&&t<end))?.column
   if(current!==last){
    last?.classList.remove('sounding')
    current?.classList.add('sounding')
