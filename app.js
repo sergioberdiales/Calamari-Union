@@ -35,7 +35,7 @@ const selected=album.find(x=>x.id===params.get('tema'))?.id||pilot
 const first=selected===pilot
 const rotation=selected==='trayectoria-de-rotacion'
 const folder=first?'':'audio/'+selected+'/'
-const song=await fetch(folder+'tema.json?v=15').then(r=>r.json())
+const song=await fetch(folder+'tema.json?v=16').then(r=>r.json())
 function link(id,view){
  if(id===selected)return '#'+view
  return location.pathname+(id===pilot?'':'?tema='+id)+'#'+view
@@ -286,20 +286,23 @@ if(first||song.cues){
   parent.append(p)
  }
  for(const stanza of song.lyrics)verse($('#lyrics'),stanza)
- if(song.variant){
-  const detail=document.createElement('details'),summary=document.createElement('summary')
-  summary.textContent='Ver la estrofa distinta de la segunda versión'
-  detail.append(summary)
-  verse(detail,song.variant)
-  $('#words').append(detail)
- }
 }else{
  $('[data-tab=words]').remove()
  $('#words').remove()
 }
+if(song.variant){
+  const detail=document.createElement('details'),summary=document.createElement('summary')
+  summary.textContent='Ver la estrofa distinta de la segunda versión'
+  detail.append(summary)
+  const extra=document.createElement('p')
+  extra.textContent=song.variant
+  detail.append(extra)
+  $('#words').append(detail)
+}
 let followChords=()=>{}
 if(song.discChords){
  $('#words h2').textContent=$('[data-tab=words] span').textContent='Letra y acordes'
+ if(selected==='en-el-porche')$('#words .hint').textContent+=' En la hoja de 2002 figura como «Preguntas».'
  const controls=document.createElement('div')
  controls.className='chordControls'
  controls.innerHTML=`
@@ -333,6 +336,7 @@ if(song.discChords){
  if(song.shapes){
   positions.id='guitarShapes'
   positions.innerHTML='<summary>Cómo poner los acordes en la guitarra</summary><p class="hint">Posiciones sugeridas, de la sexta cuerda a la primera. El 0 indica una cuerda al aire y la ×, una que no se toca. En el La suspendido, baja del traste 3 al 2 de la segunda cuerda para llegar a La mayor.</p><dl></dl>'
+  if(selected!=='planes')positions.querySelector('p').textContent='Posiciones sugeridas de la sexta cuerda a la primera. El 0 indica una cuerda al aire y la ×, una que no se toca.'
   jumps.after(positions)
  }
  song.discChords.forEach((part,i)=>{
@@ -408,7 +412,7 @@ if(song.discChords){
       const [,symbol,text]=match
       const pair=span(text?'chordPair':'chordPair rest'),label=document.createElement('b')
       label.textContent=spell(symbol)
-      if(song.chordNote&&(!text||word.lastIndexOf('[')>word.indexOf('[')||label.textContent.length>=5&&text.length<=2)){
+      if(song.chordNote&&(song.arpeggio?.introStart!=null||!text||word.lastIndexOf('[')>word.indexOf('[')||label.textContent.length>=5&&text.length<=2)){
        pair.style.minWidth=(label.textContent.length*.49+.45)+'em'
       }
       const start=part.times[index++]
@@ -487,7 +491,11 @@ if(song.arpeggio){
  if(rotation||lesson.title){
   $('#arpTitle').textContent=lesson.title??'El rasgueo de la introducción'
   $('#arpTitle + p').textContent=lesson.hint??'La segunda cuerda va del si al aire al do del primer traste. Practica primero ese movimiento y luego añade el rasgueo. Cada columna indica una posición, no todos los golpes de púa. La cuerda más fina está arriba y el 0 indica una cuerda al aire.'
-  $('#wholeIntro + span').textContent='0:00 – '+fmt(introEnd)
+  if(lesson.introStart!=null){
+   $('#wholeIntro').textContent='Repetir pasaje'
+   $('#arpTitle + p').textContent+=' La cuerda fina está arriba. El 0 indica una cuerda al aire.'
+  }
+  $('#wholeIntro + span').textContent=fmt(lesson.introStart??0)+' – '+fmt(introEnd)
   $('#figureTitle').textContent=lesson.secondTitle??'La melodía del instrumental'
   $('#figureTitle + p').textContent=lesson.secondHint??'En el minuto 2:54 entra una melodía aguda. Aquí tienes la primera vuelta adaptada para guitarra. Coloca el índice en el traste 10 y el anular en el 12. Sigue las columnas iluminadas para escuchar cuánto dura cada nota.'
   $('#wholeArp + span').textContent=fmt(start)+' – '+fmt(Math.round(end))
@@ -497,7 +505,7 @@ if(song.arpeggio){
   skip.onclick=()=>$('#figureTitle').scrollIntoView()
   $('#wholeIntro').parentElement.append(skip)
  }
- practice($('#wholeIntro'),0,introEnd)
+ practice($('#wholeIntro'),lesson.introStart??0,introEnd)
  practice($('#wholeArp'),start,secondPass===undefined?end:secondPass-.04)
  function phrase(group,index,opening){
   const card=document.createElement('article')
