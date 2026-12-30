@@ -9,9 +9,14 @@ const hints = [
   'Compara las tres mezclas completas desde el mismo punto. La primera carga descarga unos 24 MB.'
 ]
 const names = ['estrofa','estribillo','ultima','completa']
-const [section,version] = location.hash.slice(1).split('-')
-let clip = Math.max(0,names.indexOf(section)), take = ['a','b','c'].indexOf(version)
-if(take<0) take = section ? 0 : 2
+let clip = 0, take = 2
+function openLink(initial=false){
+  const [section,version] = location.hash.slice(1).split('-')
+  const target = Math.max(0,names.indexOf(section))
+  const selected = ['a','b','c'].indexOf(version)
+  switchTake(selected<0 ? (section ? 0 : 2) : selected)
+  if(initial || target!==clip) choose(target)
+}
 const full = 3, audio = [], pending = new Map()
 let preview, context, sources = [], start = 0, paused = 0, frame, request = 0
 function duration(){
@@ -159,12 +164,15 @@ document.querySelectorAll('#clips button').forEach((el,i)=>el.onclick=()=>{
   choose(i)
   updateLink()
 })
-document.querySelectorAll('#takes button').forEach((el,i)=>el.onclick=()=>{
+function switchTake(i){
   take = i
-  updateLink()
   mark('#takes',i)
   sources.forEach(({gain},j)=>gain.gain.setTargetAtTime(Number(j===i),context.currentTime,.004))
   draw()
+}
+document.querySelectorAll('#takes button').forEach((el,i)=>el.onclick=()=>{
+  switchTake(i)
+  updateLink()
 })
 seek.oninput = ()=>move(+seek.value)
 loop.onchange = ()=>{
@@ -202,7 +210,6 @@ window.addEventListener('pagehide',()=>{
   stop(position())
 })
 play.onclick = run
-loop.checked = clip!==full
-mark('#takes',take)
+window.addEventListener('hashchange',()=>openLink())
 fetch('ondas.json').then(r=>r.json()).then(data=>{preview=data; draw()}).catch(()=>{})
-choose(clip)
+openLink(true)
