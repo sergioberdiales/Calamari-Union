@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f5ee">
+<meta name="robots" content="noindex">
+<title>Telarañas · Calamari Union · Escucha A/B</title>
+<meta name="description" content="Tres momentos de Telarañas para comparar la maqueta original y la primera revisión a igual sonoridad.">
+<link rel="icon" href="../angers.jpg">
+<link rel="stylesheet" href="../estilo.css?v=4">
+<style>
+:root{--red:#ba3714}
+.wrap{width:min(820px,90%)}
+header .wrap{height:74px}
+.brand{font-size:25px;gap:8px}
+.brand svg{width:39px}
+#copy{font-size:14px;text-decoration:underline;text-underline-offset:4px}
+main{padding:42px 0}
+.meta{justify-content:flex-start}
+h1{text-align:left;font-size:clamp(54px,9vw,86px);margin:8px 0 12px}
+p{margin:0}
+.lead{font:clamp(18px,2.4vw,22px)/1.4 Georgia,serif;letter-spacing:-.02em}
+#clips{display:grid;grid-template-columns:repeat(3,1fr);margin:28px 0 16px}
+#clips button{flex-direction:column;align-items:flex-start;border-top:2px solid var(--line);font-size:clamp(16px,3vw,23px);font-weight:600;letter-spacing:-.03em;gap:3px;padding:12px 0}
+#clips button[aria-pressed=true]{color:var(--red);border-color:currentColor}
+small,time{font:12px Menlo,monospace;letter-spacing:0}
+small{color:var(--gray)}
+#clips [aria-pressed=true] small{color:inherit}
+.player{background:var(--ink);color:var(--paper);padding:26px 30px;border-radius:5px}
+#takes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#takes button{border:1px solid #878479;border-radius:4px;min-height:54px;font-size:19px;font-weight:600}
+#takes button[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+#takes b{font:700 15px Menlo,monospace;border:1px solid;padding:2px 6px;border-radius:3px}
+#takes [aria-pressed=true] b{color:var(--red)}
+.player button:hover{color:#ffac8a}
+.track{height:90px;position:relative;margin:20px 0}
+canvas,.track input{width:100%;height:100%;position:absolute;inset:0}
+.track input{opacity:0}
+.track:focus-within,:focus-visible{outline:3px solid #558be4;outline-offset:3px}
+.bar{display:flex;align-items:center;gap:16px}
+#play{background:var(--red);border-radius:4px;min-height:46px;min-width:132px;color:white;font-weight:600}
+#play:hover{background:#a63112}
+#play:disabled{opacity:.7}
+#play::before{content:'';border-left:11px solid;border-top:7px solid transparent;border-bottom:7px solid transparent}
+#play.on::before{width:4px;height:14px;border:solid;border-width:0 4px}
+label{display:flex;align-items:center;margin-left:auto;gap:6px;cursor:pointer;min-height:44px}
+#loop{accent-color:#e34c1e;width:18px;height:18px}
+#hint{margin:18px 0;font-size:17px}
+.info{border-top:1px solid var(--line);padding-top:16px;color:var(--gray);font-size:15px}
+.info a{display:inline-block;margin-top:10px;color:var(--red);text-underline-offset:3px}
+#message:not(:empty){margin-top:12px}
+@media(max-width:550px){
+ header .wrap{height:60px}.brand{font-size:19px;letter-spacing:-1px;gap:4px}.brand svg{width:28px}#copy{font-size:12px}
+ main{padding:24px 0}.player{padding:16px}#clips{margin:20px 0 8px}#clips button{font-size:15px}
+ .track{height:65px;margin:12px 0}#takes{gap:8px}#takes button{font-size:16px;min-height:48px;gap:6px}
+ .bar{gap:9px;font-size:14px}#play{min-width:107px;gap:6px}time{font-size:11px}label{gap:2px}
+ #hint{font-size:15px}.info{font-size:14px}
+}
+@media(max-width:365px){.player{padding:12px}.bar{gap:6px}#play{min-width:94px;font-size:12px}time{font-size:10px}label{font-size:13px}}
+</style>
+<body>
+<header><div class="wrap">
+<a class="brand" href="../"><svg width="48" height="38" viewBox="0 0 48 38" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round" d="M3 19v3m6-11v16m6-22v28m6-23v18m6-24v30m6-24v18m6-14v10m6-7v4"/></svg>Calamari Union</a>
+<button id="copy">Copiar enlace</button>
+</div></header>
+<main class="wrap">
+<div class="meta">Maqueta <i></i> Escucha A/B</div>
+<h1>Telarañas</h1>
+<p class="lead">Elige un fragmento y pulsa Reproducir. Cambia entre A y B mientras suena para comparar el mismo instante a igual volumen.</p>
+<div id="clips" role="group" aria-label="Fragmento">
+<button aria-pressed="true"><small>01 · 0:15</small>Estrofa</button>
+<button aria-pressed="false"><small>02 · 1:13</small>Estribillo</button>
+<button aria-pressed="false"><small>03 · 2:49</small>Última vuelta</button>
+</div>
+<section class="player" aria-label="Comparador de audio">
+<div id="takes" role="group" aria-label="Versión">
+<button aria-pressed="true"><b>A</b> Original</button>
+<button aria-pressed="false"><b>B</b> Revisión</button>
+</div>
+<div class="track">
+<canvas aria-hidden="true"></canvas>
+<input id="seek" aria-label="Posición en segundos" type="range" min="0" max="10" step=".01" value="0">
+</div>
+<div class="bar">
+<button id="play">Reproducir</button>
+<time>0:00 / 0:10</time>
+<label><input id="loop" type="checkbox" checked>Bucle</label>
+</div>
+<p role="status" id="message"></p>
+</section>
+<p id="hint" aria-live="polite"></p>
+<div class="info">
+<p>La revisión conserva la interpretación de Pedro y del grupo. Para ajustar la mezcla usamos una separación estimada con IA. Los seis cortes duran 10 segundos y están igualados a −18 LUFS.</p>
+<a href="Telaranas-AB.mp3">Escuchar los tres pares seguidos en MP3 · 1:05</a>
+</div>
+</main>
+<script src="comparar.js"></script>
+</body></html>
