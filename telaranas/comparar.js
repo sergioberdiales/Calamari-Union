@@ -5,42 +5,70 @@ const ctx = canvas.getContext('2d')
 const hints = [
   'En la primera entrada, ¿cómo encaja la voz de Pedro con las guitarras?',
   'Al entrar todo el grupo, ¿se entiende la letra y se sigue oyendo el bajo?',
-  'Fíjate en la nota sostenida justo cuando vuelve la voz. ¿Qué equilibrio prefieres?'
+  'Fíjate en la nota sostenida justo cuando vuelve la voz. ¿Qué equilibrio prefieres?',
+  'Compara las tres mezclas completas desde el mismo punto. La primera carga descarga unos 24 MB.'
 ]
-// Inicios exactos dentro del MP3 comparativo, con 0,5 s entre versiones y 2 s entre pares.
-const offsets = [[0,10.5],[22.5,33],[45,55.5]]
-const names = ['estrofa','estribillo','ultima']
-let clip = Math.max(0,names.indexOf(location.hash.slice(1))), take = 0
-let context, audio, pending, sources = [], start = 0, paused = 0, frame
-
-async function load() {
-  const response = await fetch('Telaranas-AB.mp3')
-  if (!response.ok) throw Error(response.status)
+const names = ['estrofa','estribillo','ultima','completa']
+const [section,version] = location.hash.slice(1).split('-')
+let clip = Math.max(0,names.indexOf(section)), take = ['a','b','c'].indexOf(version)
+if(take<0) take = section ? 0 : 2
+const full = 3, audio = [], pending = new Map()
+let preview, context, sources = [], start = 0, paused = 0, frame, request = 0
+function duration(){
+  return clip===full ? (audio[full]?.[0].part.duration ?? 8930304/44100) : 10
+}
+function format(seconds){
+  return Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0')
+}
+function prepare(part){
+  const samples = part.getChannelData(0), right = part.getChannelData(1)
+  const peaks = Array.from({length:210},(_,i)=>{
+    let sum = 0
+    const a = Math.floor(i*samples.length/210), b = Math.floor((i+1)*samples.length/210)
+    for(let j=a;j<b;j++) sum += samples[j]**2+right[j]**2
+    return Math.sqrt(sum/(b-a))
+  })
+  return {part,peaks}
+}
+async function load(complete){
   const decoder = new OfflineAudioContext(2,1,44100)
-  const buffer = await decoder.decodeAudioData(await response.arrayBuffer())
-  if(buffer.duration < 65.49) throw Error('Audio incompleto')
-  // Recortar antes de reproducir para que nunca se cuele el siguiente fragmento.
-  audio = offsets.map(pair => pair.map(at => {
-    const part = decoder.createBuffer(2,441000,44100)
-    for (let c=0;c<2;c++) part.copyToChannel(buffer.getChannelData(c).subarray(at*44100,(at+10)*44100),c)
-    const samples = part.getChannelData(0)
-    const peaks = Array.from({length:210},(_,i)=>{
-      let sum = 0
-      for(let j=i*2100;j<(i+1)*2100;j++) sum += samples[j]**2
-      return Math.sqrt(sum/2100)
-    })
-    return {part,peaks}
-  }))
+  async function decode(id){
+    const response = await fetch('Telaranas-'+id+'.mp3')
+    if(!response.ok) throw Error(response.status)
+    return decoder.decodeAudioData(await response.arrayBuffer())
+  }
+  if(complete){
+    const tracks = []
+    for(const id of 'ABC') tracks.push(prepare(await decode(id)))
+    const length = tracks[0].part.length
+    if(Math.abs(length-8930304)>3000 || tracks.some(t=>t.part.length!==length))
+      throw Error('Longitudes distintas')
+    audio[full] = tracks
+  }else{
+    const buffer = await decode('ABC')
+    if(buffer.duration<96.99) throw Error('Audio incompleto')
+    // Tres bloques de 31 s con 2 s de separación, medio segundo entre tomas.
+    for(let i=0;i<3;i++){
+      audio[i] = [0,10.5,21].map(offset=>{
+        const at = (33*i+offset)*44100
+        const part = decoder.createBuffer(2,441000,44100)
+        for(let c=0;c<2;c++) part.copyToChannel(buffer.getChannelData(c).subarray(at,at+441000),c)
+        return prepare(part)
+      })
+    }
+  }
+  seek.max = duration()
   draw()
 }
 function ready(){
-  if(!pending) pending = load().catch(e=>{pending=null;throw e})
-  return pending
+  const key = clip===full
+  if(!pending.has(key)) pending.set(key,load(key).catch(e=>{pending.delete(key);throw e}))
+  return pending.get(key)
 }
 function position(){
   if(!sources.length) return paused
   const p = Math.max(0,context.currentTime-start)
-  return loop.checked ? p%10 : Math.min(p,10)
+  return loop.checked ? p%duration() : Math.min(p,duration())
 }
 function draw(){
   const p = position()
@@ -52,18 +80,18 @@ function draw(){
     ctx.setTransform(scale,0,0,scale,0,0)
   }
   ctx.clearRect(0,0,w,h)
-  const peaks = audio?.[clip][take].peaks || [0]
+  const peaks = audio[clip]?.[take].peaks || (clip===full && preview?.[take]) || Array(210).fill(0)
   const max = Math.max(.001,...peaks)
   const step = w/peaks.length
   peaks.forEach((value,i)=>{
     const height = Math.max(2,value/max*(h-4))
-    ctx.fillStyle = i*step < p*w/10 ? '#ff794a' : '#c9c6bc'
+    ctx.fillStyle = i*step < p*w/duration() ? '#ff794a' : '#c9c6bc'
     ctx.fillRect(i*step,(h-height)/2,Math.max(1,step*.68),height)
   })
   ctx.fillStyle = '#fff'
-  ctx.fillRect(Math.min(w-2,p*w/10),0,2,h)
+  ctx.fillRect(Math.min(w-2,p*w/duration()),0,2,h)
   seek.value = p
-  $('time').textContent = '0:'+String(Math.floor(p)).padStart(2,'0')+' / 0:10'
+  $('time').textContent = format(p)+' / '+format(Math.round(duration()))
 }
 function tick(){
   draw()
@@ -103,33 +131,47 @@ function begin(at){
   tick()
 }
 function move(at){
-  if(sources.length) begin(at>=10?0:at)
+  if(sources.length) begin(at>=duration()?0:at)
   else stop(at)
 }
 function mark(group,n){
   document.querySelectorAll(group+' button').forEach((el,i)=>el.setAttribute('aria-pressed',i===n))
 }
+function updateLink(){
+  const suffix = take ? '-'+['a','b','c'][take] : ''
+  history.replaceState(null,'','#'+names[clip]+suffix)
+}
 function choose(n){
+  const resume = sources.length>0 || play.disabled
+  ++request
+  play.disabled = false
+  $('#message').textContent = ''
+  if((clip===full)!==(n===full)) loop.checked = n!==full
   clip = n
+  seek.max = duration()
   mark('#clips',n)
   $('#hint').textContent = hints[n]
-  move(0)
+  stop(0)
+  if(resume) run()
+  else if(clip!==full) ready().catch(()=>{})
 }
 document.querySelectorAll('#clips button').forEach((el,i)=>el.onclick=()=>{
-  history.replaceState(null,'','#'+names[i])
   choose(i)
+  updateLink()
 })
 document.querySelectorAll('#takes button').forEach((el,i)=>el.onclick=()=>{
   take = i
+  updateLink()
   mark('#takes',i)
   sources.forEach(({gain},j)=>gain.gain.setTargetAtTime(Number(j===i),context.currentTime,.004))
   draw()
 })
 seek.oninput = ()=>move(+seek.value)
 loop.onchange = ()=>{
-  if(sources.length) begin(Math.max(0,context.currentTime-start)%10)
+  if(sources.length) begin(Math.max(0,context.currentTime-start)%duration())
 }
-play.onclick = async()=>{
+async function run(){
+  const id = ++request
   if(sources.length) return stop(position())
   play.disabled = true
   play.textContent = 'Cargando…'
@@ -137,11 +179,12 @@ play.onclick = async()=>{
   try{
     context ||= new AudioContext()
     await Promise.all([context.resume(),ready()])
-    begin(paused>=10?0:paused)
+    if(id===request) begin(paused>=duration()?0:paused)
   }catch{
-    $('#message').textContent = 'No se pudo iniciar el audio. Vuelve a intentarlo o abre el MP3 de abajo.'
+    if(id!==request) return
+    $('#message').textContent = 'No se pudo iniciar el audio. Vuelve a intentarlo o usa los enlaces MP3 de abajo.'
     stop(0)
-  }finally{play.disabled=false}
+  }finally{if(id===request) play.disabled=false}
 }
 $('#copy').onclick = async()=>{
   try{
@@ -153,6 +196,13 @@ $('#copy').onclick = async()=>{
   }
 }
 window.addEventListener('resize',draw)
-window.addEventListener('pagehide',()=>stop(position()))
+window.addEventListener('pagehide',()=>{
+  ++request
+  play.disabled = false
+  stop(position())
+})
+play.onclick = run
+loop.checked = clip!==full
+mark('#takes',take)
+fetch('ondas.json').then(r=>r.json()).then(data=>{preview=data; draw()}).catch(()=>{})
 choose(clip)
-ready().catch(()=>{}) // Reintentar desde el gesto de reproducción.
