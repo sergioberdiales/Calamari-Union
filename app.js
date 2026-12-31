@@ -64,7 +64,11 @@ for(const item of album){
   a.className='jump'
   a.href=link(item.id,view)
   span.textContent=detail+'　↗'
-  a.append(name,span)
+  if(target==='#catalog'){
+   const number=document.createElement('code')
+   number.textContent='#'+String(item.track).padStart(2,'0')+'#'
+   a.append(number,item.title,span)
+  }else a.append(name,span)
   $(target).append(a)
  }
 }
@@ -74,12 +78,6 @@ if(!first){
   a.href=link(pilot,a.hash.slice(1))
  }
  $('.playing').href='#laboratorio'
- $('.playing img').hidden=true
- $('.art').replaceChildren()
- const disc=document.createElement('div')
- disc.className='record'
- disc.textContent=String(song.track).padStart(2,'0')
- $('.art').append(disc)
  for(const el of all('[data-tab=story],#story,#entries + .entry'))el.remove()
  $('#analysis h3').textContent=song.cues?'Estructura aproximada':'Tramos de práctica'
  $('.analysis article:last-child').innerHTML='<h3>Mediciones del MP3</h3><dl><dt>Duración</dt><dd>'+fmt(Math.round(duration))+'</dd><dt>Audio estéreo</dt><dd>44,1 kHz</dd><dt>Nivel RMS</dt><dd>'+song.rms+' dBFS</dd><dt>Correlación estéreo</dt><dd>'+song.correlation+'</dd><dt>Residuo relativo</dt><dd>'+song.residual+' dB</dd></dl><p>El residuo mide cuánto queda al restar a la mezcla la suma de las seis pistas antes de comprimirlas. Un valor bajo no garantiza que cada instrumento esté bien aislado.</p>'
