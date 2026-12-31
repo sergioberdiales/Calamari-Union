@@ -666,11 +666,26 @@ draw()
 
 // El borrador es local. Solo el usuario puede enviar la propuesta desde GitHub.
 const repo='sergioberdiales/Calamari-Union', github='https://github.com/'+repo
-let albumNotes=false
+let albumNotes=false,factId=''
+const facts=all('[data-fact]')
+function showFacts(fact){
+ $('#facts-intro').hidden=!!fact
+ $('#fact-notes').hidden=!fact
+ $('#facts-back').href=fact?'#hechos':'#zona'
+ $('#facts-back').textContent=fact?'← Todos los hechos':'← Zona Calamari'
+ for(const item of facts){
+  item.hidden=fact?item!==fact:item.dataset.fact==='nuevo'
+  item.querySelector('.comment-link').hidden=!!fact
+ }
+ if(fact){
+  scopeNotes(false,fact.dataset.fact)
+  refresh()
+ }
+}
 const notebook=$('.notebook')
-const oldNoteKey=()=>albumNotes?'extranos-estudio-nota-v1':selected+'-nota-v1'
+const oldNoteKey=()=>factId?'hechos-'+factId+'-v1':albumNotes?'extranos-estudio-nota-v1':selected+'-nota-v1'
 const noteKey=()=>oldNoteKey()+':'+member()
-const prefix=()=>albumNotes?'[Extraños · Grabación]':'['+song.title+']'
+const prefix=()=>factId?'[Hechos · '+factId+']':albumNotes?'[Extraños · Grabación]':'['+song.title+']'
 const kind=$('#kind'),author=$('#author'),message=$('#message'),feedback=$('#feedback')
 let mark=null
 function formatMark(t){return fmt(t)+'.'+Math.floor(t*10+1e-6)%10}
@@ -686,19 +701,23 @@ function save(){
  try{localStorage.setItem(noteKey(),JSON.stringify({kind:kind.value,author:author.value,message:message.value,mark}))}
  catch{feedback.textContent='Este navegador no permite guardar el borrador.'}
 }
-function scopeNotes(studio){
- if(studio===albumNotes && notebook.dataset.ready===member())return
+function scopeNotes(studio,id=''){
+ if(id===factId && studio===albumNotes && notebook.dataset.ready===member())return
+ factId=id
  albumNotes=studio
+ notebook.querySelector('h3').textContent=id?'Comentarios del grupo':'Cuaderno de escucha'
+ kind.options[1].textContent=id?'Fuente':'Arreglo'
+ message.placeholder=id?'Añade un recuerdo, un enlace o una corrección…':'Escribe lo que recuerdas o lo que cambiarías…'
  notebook.dataset.ready=member()
- $(studio?'#session-notes':'#notes').append(notebook)
- $('.moment').hidden=studio
+ $(id?'#fact-notes':studio?'#session-notes':'#notes').append(notebook)
+ $('.moment').hidden=studio||!!id
  $('#entries').replaceChildren()
  feedback.textContent=''
  message.setCustomValidity('')
  let draft,old
  try{
   draft=JSON.parse(localStorage.getItem(noteKey()))
-  if(!draft)old=JSON.parse(localStorage.getItem(oldNoteKey()))
+  if(!id&&!draft)old=JSON.parse(localStorage.getItem(oldNoteKey()))
  }catch{}
  $('#recover').hidden=!old
  $('#recover').onclick=()=>{fillDraft(old);save()}
@@ -708,7 +727,7 @@ function fillDraft(draft){
  kind.value=draft?.kind||'Recuerdo'
  author.value=draft?.author??$('#member').textContent
  message.value=draft?.message||''
- mark=albumNotes?null:(draft?.mark??null)
+ mark=albumNotes||factId?null:(draft?.mark??null)
  showMark()
 }
 $('#write').oninput=save
@@ -716,11 +735,11 @@ $('#mark').onclick=()=>{mark=Math.floor(time()*10)/10;save()}
 $('#clearMark').onclick=()=>{mark=null;save()}
 function content(){
  const url=new URL(location.pathname,location.origin)
- if(!albumNotes&&!first)url.searchParams.set('tema',selected)
- url.hash=albumNotes?'grabacion':first?'habitacion-210':'laboratorio'
+ if(!factId&&!albumNotes&&!first)url.searchParams.set('tema',selected)
+ url.hash=factId?'hechos/'+factId:albumNotes?'grabacion':first?'habitacion-210':'laboratorio'
  if(mark!==null)url.searchParams.set('t',mark)
  return [author.value.trim()?'Firma · '+author.value.trim():'',message.value.trim(),
-         (albumNotes?'Grabación':mark===null?'Canción':formatMark(mark))+' · '+url.href].filter(Boolean).join('\n\n')
+         (factId?$('.facts [data-fact]:not([hidden]) h2').textContent:albumNotes?'Grabación':mark===null?'Canción':formatMark(mark))+' · '+url.href].filter(Boolean).join('\n\n')
 }
 function title(){return prefix()+' '+kind.value+(mark===null?'':' · '+formatMark(mark))}
 function valid(){
@@ -751,7 +770,7 @@ function entry(issue){
  body.textContent=issue.title.replace(prefix()+' ','')+'\n'+text.replace(/\n\n[^\n]* · https?:\/\/\S+$/,'').slice(0,1200)
  el.append(head,body)
  const match=issue.title.match(/ · (\d+):(\d\d\.\d)$/)
- if(match&&!albumNotes){
+ if(match&&!albumNotes&&!factId){
   const t=Number(match[1])*60+Number(match[2])
   if(t<duration){
    const b=document.createElement('button')
@@ -824,7 +843,7 @@ function openTab(id){
  if(location.hash===hash)showPage()
  else location.hash=hash
 }
-const restricted=['cuaderno','notes','notas-grabacion','visitas']
+const restricted=['hechos','cuaderno','notes','notas-grabacion','visitas']
 const access=$('#access')
 access.onsubmit=async e=>{
  e.preventDefault()
@@ -845,7 +864,8 @@ $('#logout').onclick=()=>{logout();showPage()}
 watch(showPage)
 function showPage(){
  const user=preview?'':member()
- const route=location.hash.slice(1)||'inicio'
+ const hash=location.hash.slice(1)
+ const route=hash.startsWith('hechos/')?'hechos':hash||'inicio'
  const compare=route.startsWith('telaranas/')
  // Volver al espacio del grupo abandona la vista pública sin alterar la sesión.
  if(preview&&(route==='zona'||restricted.includes(route)||compare)){
@@ -879,6 +899,7 @@ function showPage(){
   if(a.hash==='#'+active)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
  }
+ if(key==='hechos')showFacts(facts.find(item=>hash==='hechos/'+item.dataset.fact))
  if(key==='visitas')showStats(album)
  if(isSong)tab($('#'+routes[key])?routes[key]:'mix')
  if(key==='notes'||key==='notas-grabacion'){scopeNotes(key==='notas-grabacion');refresh()}

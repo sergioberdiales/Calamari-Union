@@ -350,3 +350,25 @@ h2+.jump{margin-top:22px}
  #sections{gap:12px;font-size:13px}
  header .brand{font-size:22px;gap:6px}
 }
+
+/* Hechos */
+.facts{max-width:960px}
+.facts h1{margin-bottom:20px}
+#facts-intro{max-width:710px;margin-bottom:36px}
+.facts [data-fact]{display:grid;grid-template-columns:21% 1fr;gap:4%;border-top:1px solid var(--line);padding:30px 0}
+.fact-date,.fact-links{font:600 14px/1.6 Menlo,monospace;color:var(--red)}
+.fact-date small{display:block;color:var(--gray);margin-top:5px}
+.facts h2{margin:0;font-size:clamp(23px,3vw,34px);line-height:1.13}
+.facts [data-fact] p{font:19px/1.5 Georgia,serif;margin:14px 0}
+.fact-links{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px}
+.fact-links a{text-decoration:underline;text-underline-offset:3px}
+.facts .fact-question{font-style:italic!important;color:var(--gray)}
+.comment-link{font-weight:600;color:var(--red)}
+#fact-notes{border-top:1px solid var(--line)}
+#fact-notes #entries + .entry{display:none}
+#fact-notes .notebook>*{min-width:0}
+@media(max-width:740px){
+ .facts [data-fact]{display:block;padding:24px 0}
+ .fact-date{margin-bottom:10px}
+ .fact-date small{display:inline;margin-left:12px}
+}
