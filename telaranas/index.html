@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Telarañas · Calamari Union · Escucha A/B/C</title>
 <meta name="description" content="Compara la maqueta y las dos remezclas de Telarañas. Escucha el tema completo o tres fragmentos a igual sonoridad.">
-<link rel="icon" href="../angers.jpg">
+<link rel="icon" href="../extranos.jpg">
 <link rel="stylesheet" href="../estilo.css?v=4">
 <style>
 :root{--red:#ba3714}
@@ -65,12 +65,13 @@ label{display:flex;align-items:center;margin-left:auto;gap:6px;cursor:pointer;mi
 }
 @media(max-width:365px){.player{padding:12px}.bar{gap:6px}#play{min-width:94px;font-size:12px}time{font-size:10px}label{font-size:13px}}
 </style>
-<body>
+<body hidden>
 <header><div class="wrap">
 <a class="brand" href="../"><svg width="48" height="38" viewBox="0 0 48 38" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round" d="M3 19v3m6-11v16m6-22v28m6-23v18m6-24v30m6-24v18m6-14v10m6-7v4"/></svg>Calamari Union</a>
 <button id="copy">Copiar enlace</button>
 </div></header>
 <main class="wrap">
+<a href="../#zona" class="meta">← Zona Calamari</a>
 <div class="meta">Maqueta <i></i> Escucha A/B/C</div>
 <h1>Telarañas</h1>
 <p class="lead">Escucha la canción entera o elige un fragmento. Cambia entre A, B y C mientras suena para comparar el mismo instante.</p>
@@ -109,5 +110,20 @@ label{display:flex;align-items:center;margin-left:auto;gap:6px;cursor:pointer;mi
 </div>
 </div>
 </main>
-<script src="comparar.js?v=4"></script>
+<script type="module">
+import {member,watch} from '../zona.js'
+function check(){
+ if(member())return true
+ document.body.hidden=true
+ location.replace('../#telaranas/'+location.hash.slice(1))
+ return false
+}
+watch(check)
+if(check()){
+ document.body.hidden=false
+ const script=document.createElement('script')
+ script.src='comparar.js?v=4'
+ document.body.append(script)
+}
+</script>
 </body></html>

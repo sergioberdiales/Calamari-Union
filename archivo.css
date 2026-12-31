@@ -296,3 +296,19 @@ h2+.jump{margin-top:22px}
  .sleeves figure:first-child{max-width:236px}
  .artwork article,.thanks figcaption{font-size:18px}
 }
+
+.zone{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:7%}
+.zone>img{display:block;width:100%;height:auto}
+.zone h1{font-size:clamp(38px,5vw,64px);margin-bottom:28px}
+#access label{display:block;font-weight:600;margin-bottom:18px}
+#access input{display:block;width:100%;font:400 18px/1.4 "Helvetica Neue",Arial,sans-serif;color:inherit;background:#fffdf7;border:1px solid #968e84;border-radius:4px;padding:10px;margin-top:6px}
+#access .listen{width:100%}
+#access-error{color:var(--red)}
+#logout,footer a{text-decoration:underline;text-underline-offset:4px}
+#logout{margin-top:20px}
+@media(max-width:740px){
+ .zone{display:block}
+ .zone>img{margin-top:24px}
+ footer.wrap{flex-wrap:wrap;gap:10px}
+ footer a{font-size:12px;padding:10px 0}
+}

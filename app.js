@@ -1,3 +1,4 @@
+import {member,login,logout,watch} from './zona.js'
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
 const paths={
  note:"M4 20L5 15L17 3Q19 1 21 3T21 7L9 19ZM15 5L19 9M4 21H20",
@@ -648,7 +649,8 @@ draw()
 const repo='sergioberdiales/Calamari-Union', github='https://github.com/'+repo
 let albumNotes=false
 const notebook=$('.notebook')
-const noteKey=()=>albumNotes?'extranos-estudio-nota-v1':selected+'-nota-v1'
+const oldNoteKey=()=>albumNotes?'extranos-estudio-nota-v1':selected+'-nota-v1'
+const noteKey=()=>oldNoteKey()+':'+member()
 const prefix=()=>albumNotes?'[Extraños · Grabación]':'['+song.title+']'
 const kind=$('#kind'),author=$('#author'),message=$('#message'),feedback=$('#feedback')
 let mark=null
@@ -660,24 +662,34 @@ function showMark(){
 function save(){
  showMark()
  feedback.textContent=''
+ if(!member()||notebook.dataset.ready!==member())return
+ $('#recover').hidden=true
  try{localStorage.setItem(noteKey(),JSON.stringify({kind:kind.value,author:author.value,message:message.value,mark}))}
  catch{feedback.textContent='Este navegador no permite guardar el borrador.'}
 }
 function scopeNotes(studio){
- if(studio===albumNotes && notebook.dataset.ready)return
+ if(studio===albumNotes && notebook.dataset.ready===member())return
  albumNotes=studio
- notebook.dataset.ready='true'
+ notebook.dataset.ready=member()
  $(studio?'#session-notes':'#notes').append(notebook)
  $('.moment').hidden=studio
  $('#entries').replaceChildren()
  feedback.textContent=''
  message.setCustomValidity('')
- let draft
- try{draft=JSON.parse(localStorage.getItem(noteKey()))}catch{}
+ let draft,old
+ try{
+  draft=JSON.parse(localStorage.getItem(noteKey()))
+  if(!draft)old=JSON.parse(localStorage.getItem(oldNoteKey()))
+ }catch{}
+ $('#recover').hidden=!old
+ $('#recover').onclick=()=>{fillDraft(old);save()}
+ fillDraft(draft)
+}
+function fillDraft(draft){
  kind.value=draft?.kind||'Recuerdo'
- author.value=draft?.author||''
+ author.value=draft?.author??$('#member').textContent
  message.value=draft?.message||''
- mark=studio?null:(draft?.mark??null)
+ mark=albumNotes?null:(draft?.mark??null)
  showMark()
 }
 $('#write').oninput=save
@@ -793,12 +805,48 @@ function openTab(id){
  if(location.hash===hash)showPage()
  else location.hash=hash
 }
+const restricted=['cuaderno','notes','notas-grabacion']
+const access=$('#access')
+access.onsubmit=async e=>{
+ e.preventDefault()
+ const error=$('#access-error')
+ error.textContent=''
+ try{
+  if(!await login($('#user').value,$('#password').value)){
+   error.textContent='Revisa el usuario y la clave.'
+   $('#password').select()
+   return
+  }
+  error.textContent=''
+  access.reset()
+  showPage()
+ }catch{error.textContent='Para entrar, abre la web por HTTPS y permite el almacenamiento del navegador.'}
+}
+$('#logout').onclick=()=>{logout();showPage()}
+watch(showPage)
 function showPage(){
- const key=location.hash.slice(1)||'inicio'
+ const user=member()
+ const route=location.hash.slice(1)||'inicio'
+ const compare=route.startsWith('telaranas/')
+ if(compare&&user){
+  location.replace('telaranas/#'+route.slice('telaranas/'.length))
+  return
+ }
+ const key=compare||(!user&&restricted.includes(route))?'zona':route
+ for(const el of all('[data-member]'))el.hidden=!user
+ access.hidden=!!user
+ $('#member').textContent=user.charAt(0).toUpperCase()+user.slice(1)
+ if(!user){
+  delete notebook.dataset.ready
+  $('#entries').replaceChildren()
+  $('#write').reset()
+  request++
+ }
+
  const isSong=Object.hasOwn(routes,key)
  const page=isSong?'tema':pages.some(p=>p.dataset.page===key)?key:'inicio'
  for(const el of pages)el.hidden=el.dataset.page!==page
- const active=['notes','notas-grabacion'].includes(key)?'cuaderno':key==='laboratorio'?'laboratorio':['tema','extranos','grabacion','diseno'].includes(page)?'discografia':page
+ const active=restricted.includes(key)?'zona':key==='laboratorio'?'laboratorio':['tema','extranos','grabacion','diseno'].includes(page)?'discografia':page
  for(const a of all('#sections a')){
   if(a.hash==='#'+active)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
