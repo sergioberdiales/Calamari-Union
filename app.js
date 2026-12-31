@@ -29,6 +29,7 @@ for(const el of all('[data-i]')){
  if(el.title)el.setAttribute('aria-label',el.title)
 }
 const params=new URLSearchParams(location.search)
+const preview=params.get('vista')==='publica'
 const album=await fetch('album.json').then(r=>r.json())
 const pilot='habitacion-210'
 const selected=album.find(x=>x.id===params.get('tema'))?.id||pilot
@@ -38,7 +39,10 @@ const folder=first?'':'audio/'+selected+'/'
 const song=await fetch(folder+'tema.json?v=19').then(r=>r.json())
 function link(id,view){
  if(id===selected)return '#'+view
- return location.pathname+(id===pilot?'':'?tema='+id)+'#'+view
+ const target=new URL(location.pathname,location.origin)
+ if(id!==pilot)target.searchParams.set('tema',id)
+ if(preview)target.searchParams.set('vista','publica')
+ return target.pathname+target.search+'#'+view
 }
 const {duration,sections,waves}=song
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
@@ -825,9 +829,16 @@ access.onsubmit=async e=>{
 $('#logout').onclick=()=>{logout();showPage()}
 watch(showPage)
 function showPage(){
- const user=member()
+ const user=preview?'':member()
  const route=location.hash.slice(1)||'inicio'
  const compare=route.startsWith('telaranas/')
+ // Volver al espacio del grupo abandona la vista pública sin alterar la sesión.
+ if(preview&&(route==='zona'||restricted.includes(route)||compare)){
+  const target=new URL(location.href)
+  target.searchParams.delete('vista')
+  location.replace(target.href)
+  return
+ }
  if(compare&&user){
   location.replace('telaranas/#'+route.slice('telaranas/'.length))
   return
