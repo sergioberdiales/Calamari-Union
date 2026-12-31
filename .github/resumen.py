@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 
 MADRID = ZoneInfo("Europe/Madrid")
 SITES = {"publico": "calamari-union", "grupo": "calamari-union-grupo"}
-SECTIONS = set("inicio grupo discografia extranos grabacion diseno archivo laboratorio historia letra arpegio analisis habitacion-210 zona cuaderno notes notas-grabacion telaranas".split())
+SECTIONS = set("inicio grupo discografia extranos grabacion diseno archivo laboratorio historia letra arpegio analisis habitacion-210 visitas zona cuaderno notes notas-grabacion telaranas".split())
 
 
 def query(site, resource, **args):
@@ -27,21 +27,12 @@ def query(site, resource, **args):
         with urlopen(req, timeout=20) as res:
             return json.load(res)
     except HTTPError as error:
-        # Only report a short, redacted diagnostic, never headers or full responses.
-        message = error.read(300).decode(errors="replace").replace(token.strip(), "[redacted]")
-        message = re.sub(r"[a-zA-Z0-9_-]{16,}", "[redacted]", message)
-        raise RuntimeError(f"{site} {resource} HTTP {error.code} {message!r}") from None
+        raise RuntimeError(f"{site} {resource} HTTP {error.code}") from None
 
 
 def period(site, start, end, tracks):
     dates = dict(start=start.isoformat(), end=end.isoformat())
-    total = query(site, "total", **dates)
-    days = {row["day"][:10]: row["daily"] for row in total.get("stats") or []}
-    places = query(site, "locations", **dates, limit=100)
-    countries = Counter()
-    for row in places.get("stats") or []:
-        code = str(row.get("id", "")).upper().split("-")[0]
-        countries[code if re.fullmatch("[A-Z]{2}", code) else "ZZ"] += row["count"]
+    pages = []
     sections, plays, desk = Counter(), Counter(), Counter()
     excluded = []
     preview = 0
@@ -58,11 +49,22 @@ def period(site, start, end, tracks):
             if len(path) == 2 and path[1] in tracks and path[0] in ("escucha", "mesa"):
                 (plays if path[0] == "escucha" else desk)[path[1]] += count
             elif path and path[0] in SECTIONS and not hit.get("event"):
+                pages.append(hit["path_id"])
                 sections[path[0]] += count
         if not data.get("more"):
             break
         if not data.get("hits") or len(excluded) != len(set(excluded)) or len(excluded) > 500:
             raise RuntimeError("Paginación incompleta")
+    if not pages:
+        return dict(visits=0, days={}, countries={}, sections=sections, plays=plays, desk=desk, preview=preview)
+    dates["include_paths"] = pages
+    total = query(site, "total", **dates)
+    days = {row["day"][:10]: row["daily"] for row in total.get("stats") or []}
+    places = query(site, "locations", **dates, limit=100)
+    countries = Counter()
+    for row in places.get("stats") or []:
+        code = str(row.get("id", "")).upper().split("-")[0]
+        countries[code if re.fullmatch("[A-Z]{2}", code) else "ZZ"] += row["count"]
     return dict(visits=total["total"], days=days, countries=countries, sections=sections,
                 plays=plays, desk=desk, preview=preview)
 

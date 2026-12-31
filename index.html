@@ -10,7 +10,7 @@
 <meta property="og:description" content="Desde Gijón. La historia del grupo, sus grabaciones y un laboratorio para escuchar cada instrumento.">
 <title>Calamari Union · Archivo musical</title>
 <link rel="stylesheet" href="estilo.css?v=4">
-<link rel="stylesheet" href="archivo.css?v=19">
+<link rel="stylesheet" href="archivo.css?v=20">
 <body>
 <header><div class="wrap">
 <a class="brand" href="#inicio"><svg width="48" height="38" viewBox="0 0 48 38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"><path d="M3 19v3m6-11v16m6-22v28m6-23v18m6-24v30m6-24v18m6-14v10m6-7v4"/></g></svg>Calamari Union</a>
@@ -178,16 +178,27 @@
 <a id="preview" class="jump" href="?vista=publica#inicio" target="_blank" rel="noopener" aria-label="Ver la web pública en otra pestaña">Ver la web pública <span>↗</span></a>
 <a class="session-link" href="#cuaderno"><small>Extraños</small><strong>Cuaderno del grupo ↗</strong>Notas de las doce canciones y recuerdos del estudio.</a>
 <a class="session-link" href="telaranas/"><small>Telarañas</small><strong>Comparar mezclas ↗</strong>Escucha la maqueta y las dos remezclas por fragmentos o de principio a fin.</a>
-<div data-stats hidden>
-<h2>Visitas</h2>
-<p class="hint">Los paneles se abren en GoatCounter con acceso independiente. Las visitas del grupo se cuentan en conjunto, sin nombres ni textos del cuaderno.</p>
-<a class="jump" data-visits="publico" target="_blank" rel="noopener noreferrer">Público <span>↗</span></a>
-<a class="jump" data-visits="grupo" target="_blank" rel="noopener noreferrer">Grupo y vistas previas <span>↗</span></a>
-</div>
+<a class="session-link" href="#visitas"><small>Público · Calamaris</small><strong>Visitas ↗</strong>Actividad de la web, escuchas y uso del laboratorio.</a>
 <button id="logout">Cerrar sesión</button>
 </div>
 </div>
 <img src="interior.jpg" alt="" width="800" height="644" loading="lazy">
+</section>
+<section class="wrap spread stats" data-page="visitas" hidden>
+<a class="meta" href="#zona">← Zona Calamari</a>
+<h1>Visitas</h1>
+<div class="periods">
+<div role="group" aria-label="Audiencia"><button data-audience="publico" aria-pressed="true">Público</button><button data-audience="grupo" aria-pressed="false">Calamaris</button></div>
+<div role="group" aria-label="Periodo"><button data-days="1" aria-pressed="false">Hoy</button><button data-days="7" aria-pressed="true">7 días</button><button data-days="30" aria-pressed="false">30 días</button></div>
+</div>
+<p class="hint" id="statsStatus" role="status"></p>
+<div id="summary" hidden>
+<div id="figures"></div>
+<figure class="evolution"><figcaption>Visitas por día</figcaption><div id="bars"></div><div id="dates"></div><p id="dayDetail" aria-live="polite"></p></figure>
+<div id="rankings"></div>
+<p class="hint">Las visitas cuentan aperturas de secciones. Una misma persona puede visitar varias. Una escucha cuenta al acumular diez segundos de reproducción. La mesa cuenta al activar solo o silencio por primera vez en cada carga de una canción. Los controles de arriba cambian todo el informe.</p>
+<p class="hint" id="previewCount"></p>
+</div>
 </section>
 <section class="wrap spread" data-page="cuaderno" hidden>
 <a class="meta" href="#zona">← Zona Calamari</a><h1>Cuaderno del grupo</h1>
@@ -293,5 +304,5 @@
 <a class="mixerLink" href="#laboratorio" aria-label="Ir a la mesa de mezclas"></a>
 </div>
 </aside>
-<script type="module" src="app.js?v=24"></script>
+<script type="module" src="app.js?v=25"></script>
 </body></html>

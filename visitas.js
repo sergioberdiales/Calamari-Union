@@ -4,18 +4,13 @@ const sites={publico:'calamari-union',grupo:'calamari-union-grupo'}
 const preview=new URLSearchParams(location.search).get('vista')==='publica'
 const sections=new Set(['inicio','grupo','discografia','extranos','grabacion','diseno','archivo'])
 const music=new Set(['laboratorio','historia','letra','arpegio','analisis','habitacion-210'])
-const internal=new Set(['zona','cuaderno','notes','notas-grabacion','telaranas'])
+const internal=new Set(['visitas','zona','cuaderno','notes','notas-grabacion','telaranas'])
 const host=location.hostname==='sergioberdiales.github.io'&&location.pathname.startsWith('/Calamari-Union/')
 const enabled=host&&Object.values(sites).every(Boolean)&&sites.grupo!==sites.publico
 const origin=key=>'https://'+sites[key]+'.goatcounter.com/'
 let last='',current='',seconds=0
 const sent=new Set()
 
-export function dashboards(){
- if(!enabled)return
- for(const a of document.querySelectorAll('[data-visits]'))a.href=origin(a.dataset.visits)
- for(const el of document.querySelectorAll('[data-stats]'))el.hidden=false
-}
 function audience(){
  if(member())return 'grupo'
  return preview?'':'publico'

@@ -1,4 +1,5 @@
-import {dashboards,visit,listen,mixer} from './visitas.js'
+import {visit,listen,mixer} from './visitas.js?v=2'
+import {showStats} from './panel.js'
 import {member,login,logout,watch} from './zona.js'
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
 const paths={
@@ -823,8 +824,8 @@ function openTab(id){
  if(location.hash===hash)showPage()
  else location.hash=hash
 }
-const restricted=['cuaderno','notes','notas-grabacion']
-dashboards()
+const restricted=['cuaderno','notes','notas-grabacion','visitas']
+$('[data-stats]').hidden=false
 const access=$('#access')
 access.onsubmit=async e=>{
  e.preventDefault()
@@ -879,6 +880,7 @@ function showPage(){
   if(a.hash==='#'+active)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
  }
+ if(key==='visitas')showStats(album)
  if(isSong)tab($('#'+routes[key])?routes[key]:'mix')
  if(key==='notes'||key==='notas-grabacion'){scopeNotes(key==='notas-grabacion');refresh()}
  const heading=$('[data-page]:not([hidden]) h1')

@@ -312,3 +312,35 @@ h2+.jump{margin-top:22px}
  footer.wrap{flex-wrap:wrap;gap:10px}
  footer a{font-size:12px;padding:10px 0}
 }
+
+.stats{max-width:940px}
+.periods,.periods>div,#dates,#rankings li{display:flex;justify-content:space-between}
+.periods{gap:16px;flex-wrap:wrap}
+.periods>div{border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.periods button{padding:8px 18px;font-size:15px}
+.periods button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.periods button:focus-visible,#bars button:focus-visible{outline:2px solid #d6604a;outline-offset:-3px}
+#statsStatus{margin:18px 0 26px}
+#figures{display:grid;grid-template-columns:repeat(3,1fr);gap:4%}
+#figures div{border-top:1px solid;padding:14px 0 24px}
+#figures span,.evolution figcaption{font:600 12px Menlo,monospace;text-transform:uppercase;letter-spacing:1px}
+#figures strong{display:block;font-size:clamp(34px,6vw,68px);line-height:1.15;letter-spacing:-.05em}
+.evolution{background:var(--ink);color:var(--paper);padding:22px}
+.evolution figcaption{margin:0;color:inherit}
+#bars{height:150px;display:flex;align-items:end;gap:2px;margin:18px 0 8px;border-bottom:1px solid #ffffff50}
+#bars button{flex:1;height:100%;align-items:end}
+#bars button:after{content:"";height:var(--level);min-height:2px;width:80%;max-width:66px;background:#d3d0c7}
+#bars button[aria-pressed=true]:after{background:#ff7566}
+#dates,#dayDetail{font:12px Menlo,monospace}
+#dayDetail{margin:12px 0 0;text-align:center}
+#rankings{display:grid;grid-template-columns:1fr 1fr;gap:36px 6%;margin:36px 0}
+#rankings h2{font-size:24px;margin:0 0 16px}
+#rankings ol{list-style:none;padding:0;margin:0}
+#rankings li{border-top:1px solid var(--line);padding:10px 0;gap:10px}
+#rankings b{font:600 16px Menlo,monospace;color:var(--red)}
+@media(max-width:640px){
+ .periods>div{width:100%}.periods button{flex:1;padding:8px 4px}
+ #figures span{font-size:10px;letter-spacing:0}
+ #rankings{grid-template-columns:1fr}
+ .evolution{padding:16px}
+}
