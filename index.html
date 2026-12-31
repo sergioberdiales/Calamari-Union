@@ -10,7 +10,7 @@
 <meta property="og:description" content="Desde Gijón. La historia del grupo, sus grabaciones y un laboratorio para escuchar cada instrumento.">
 <title>Calamari Union · Archivo musical</title>
 <link rel="stylesheet" href="estilo.css?v=4">
-<link rel="stylesheet" href="archivo.css?v=13">
+<link rel="stylesheet" href="archivo.css?v=14">
 <body>
 <header><div class="wrap">
 <a class="brand" href="#inicio"><svg width="48" height="38" viewBox="0 0 48 38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"><path d="M3 19v3m6-11v16m6-22v28m6-23v18m6-24v30m6-24v18m6-14v10m6-7v4"/></g></svg>Calamari Union</a>
@@ -74,7 +74,7 @@
 <a class="session-link" href="#grabacion"><small>Noviembre de 2002</small><strong>La grabación de Extraños ↗</strong>De Mundo Sonoro en Gijón a Odds Sur en El Puerto de Santa María.</a>
 </article><aside><h2>Créditos</h2><dl><dt>Grupo</dt><dd>Calamari Union</dd><dt>Producción y mezcla</dt><dd>Paco Loco</dd><dt>Sello</dt><dd>Norte Sur Records</dd><dt>Referencia</dt><dd>NS2028</dd></dl></aside></div>
 <h2>Canciones en el archivo</h2>
-<p class="hint">Elige una canción para escuchar la mezcla o trabajar con sus seis pistas estimadas.</p><div id="catalog"></div>
+<p class="hint">Elige una canción para escuchar la mezcla o trabajar con los cinco canales de la mesa.</p><div id="catalog"></div>
 </section>
 <section class="wrap spread sessions" data-page="grabacion" hidden>
 <a class="meta" href="#extranos">← Extraños</a>
@@ -110,7 +110,7 @@
 <div id="session-notes"></div></section>
 <section class="wrap spread" data-page="archivo" hidden>
 <div class="meta">Documentos y testimonios</div><h1>Archivo</h1>
-<p class="intro">Las doce canciones de «Extraños» proceden de copias en MP3. Cada una tiene una mesa de mezclas con seis pistas estimadas por IA.</p>
+<p class="intro">Las doce canciones de «Extraños» proceden de copias en MP3. Cada una tiene una mesa de mezclas con cinco canales de audio estimados por IA.</p>
 <a class="jump" href="#grabacion">La grabación de Extraños · Gijón y Cádiz <span>↗</span></a>
 <a class="jump" href="#extranos">Extraños · Las doce canciones <span>↗</span></a>
 <a class="jump" href="#letra">Letra y acordes · Habitación 210 <span>↗</span></a>
@@ -154,10 +154,11 @@
 <button data-tab="notes" data-i="note">Notas<span> del grupo</span></button>
 </div>
 <section id="mix" class="panel">
-<div class="mixhead"><h2>Mesa de mezclas</h2><div class="switch"><button id="original" aria-pressed="true">Original</button><button id="stems" aria-pressed="false">Por pistas</button></div><button id="reset" data-i="reset">Restablecer</button></div>
-<p class="hint">Pistas estimadas con IA. Puede haber filtraciones entre canales. La etiqueta «Piano» no confirma que se tocara ese instrumento. <b>S</b> para escuchar en solo y <b>M</b> para silenciar.</p>
+<div class="mixhead"><div class="mixTitle"><button id="mixPlay" data-toggle data-i="play" title="Reproducir" aria-keyshortcuts="Space"></button><h2>Mesa de mezclas</h2></div><div class="switch"><button id="original" aria-pressed="true">Original</button><button id="stems" aria-pressed="false">Por pistas</button></div><button id="reset" data-i="reset">Restablecer</button></div>
+<p class="hint"><b>S</b> para escuchar en solo y <b>M</b> para silenciar. <span class="spaceHint">Pulsa <kbd>Espacio</kbd> para reproducir o pausar.</span></p>
 <div id="rows"></div>
-<p class="hint">HTDemucs agrupa las dos guitarras y las voces. La salida «Piano» contiene sonidos que el modelo clasificó así. Su presencia en el estudio sigue sin confirmar.</p>
+<p class="hint">Pistas estimadas con IA. «Otros» reúne las dos salidas que el modelo no asignó a voces, guitarras, bajo o batería. Puede haber filtraciones entre canales.</p>
+<details id="rehearsal"><summary>Letra y acordes</summary></details>
 </section>
 <section class="panel" hidden id="words"><h2>Letra</h2><p class="hint">Pulsa una estrofa para escucharla. Los tiempos son aproximados.</p><div id="lyrics"></div>
 <section id="arpegio" hidden aria-labelledby="arpTitle">
@@ -218,5 +219,5 @@
 <a class="mixerLink" href="#laboratorio" aria-label="Ir a la mesa de mezclas"></a>
 </div>
 </aside>
-<script type="module" src="app.js?v=18"></script>
+<script type="module" src="app.js?v=19"></script>
 </body></html>

@@ -17,7 +17,6 @@ const paths={
  guitar:'M12 10L19 3L21 5L14 12Q16 16 12 17Q10 24 4 20Q0 15 7 12Q8 8 12 10ZM10 15L11 14M18 4L20 2L22 4L20 6',
  bass:'M3 12H21M6 7V17M10 3V21M14 8V16M18 6V18',
  drums:'M2 9Q12 4 22 9V18Q12 23 2 18ZM2 9Q12 15 22 9M6 11V19M18 11V19M7 8L3 2M14 8L21 2',
- piano:'M2 5H22V19H2ZM7 5V19M12 5V19M17 5V19M6 5V12H8V5M16 5V12H18V5',
  other:'M2 12Q6 2 12 12T22 12M2 17Q6 7 12 17T22 17M2 7Q6 -3 12 7T22 7'
 }
 function icon(name,size=20){
@@ -35,7 +34,7 @@ const selected=album.find(x=>x.id===params.get('tema'))?.id||pilot
 const first=selected===pilot
 const rotation=selected==='trayectoria-de-rotacion'
 const folder=first?'':'audio/'+selected+'/'
-const song=await fetch(folder+'tema.json?v=18').then(r=>r.json())
+const song=await fetch(folder+'tema.json?v=19').then(r=>r.json())
 function link(id,view){
  if(id===selected)return '#'+view
  return location.pathname+(id===pilot?'':'?tema='+id)+'#'+view
@@ -88,8 +87,10 @@ if(!first){
  info.textContent=song.cues?'Pulsa una sección para escucharla. Activa el bucle para repetirla.':'Los tramos de 20 segundos sirven para ensayar y repetir fragmentos. El último se ajusta al final de la canción.'
  $('.analysis article:last-child').append(info)
 }
-const labels={vocals:['Voces','#b63c22'],guitar:['Guitarras','#12695f'],bass:['Bajo','#665193'],drums:['Batería','#a05a1a'],piano:['Piano','#2e6394'],other:['Otros','#615b51']}
+const labels={vocals:['Voces','#b63c22'],guitar:['Guitarras','#12695f'],bass:['Bajo','#665193'],drums:['Batería','#a05a1a'],other:['Otros','#615b51']}
 const tracks=Object.keys(labels)
+// Seis fuentes sincronizadas y cinco canales. Otros comparte ganancia con piano.
+const files=[...tracks,'piano']
 const pressed=el=>el.getAttribute('aria-pressed')==='true'
 const set=(el,v)=>el.setAttribute('aria-pressed',String(v))
 const row=k=>$('#'+k)
@@ -117,13 +118,16 @@ async function load(k){
  }).then(b=>ctx.decodeAudioData(b)).catch(e=>{delete buffers[k];throw e})
  return buffers[k]
 }
-function levels(){
+function levels(initial=false){
  const solos=all('.solo').some(pressed)
  for(const k of tracks){
   const active=!pressed($('#'+k+' .mute'))&&(!solos||pressed($('#'+k+' .solo')))
   row(k).classList.toggle('off',!active)
   const gain=sources.get(k)?.gain
-  if(gain)gain.gain.setTargetAtTime(active?$('#'+k+' input').value/100:0,ctx.currentTime,.008)
+  if(!gain)continue
+  const level=active?$('#'+k+' input').value/100:0
+  if(initial)gain.gain.value=level
+  else gain.gain.setTargetAtTime(level,ctx.currentTime,.008)
  }
  if(master)master.gain.value=$('#volume').value/100
 }
@@ -131,9 +135,11 @@ function button(){
  play.innerHTML=icon(playing||loading?'pause':'play',26)
  play.title=playing||loading?'Pausar':'Reproducir'
  play.setAttribute('aria-label',play.title)
- $('#toggle').innerHTML=icon(playing||loading?'pause':'play',19)
- $('#toggle').title=play.title
- $('#toggle').setAttribute('aria-label',play.title)
+ for(const b of [$('#toggle'),$('#mixPlay')]){
+  b.innerHTML=icon(playing||loading?'pause':'play',19)
+  b.title=play.title
+  b.setAttribute('aria-label',play.title)
+ }
  $('.listen').innerHTML=icon(playing||loading?'pause':'play',17)+(loading?'Cargando…':playing?'Pausar':time()>0&&time()<duration?'Continuar':'Escuchar ahora')
  $('#source').textContent=loading?'Cargando audio…':status.textContent.startsWith('Error')?'Error de audio · Reintentar':mode==='original'?'Calamari Union · Extraños':'Extraños · Por pistas'
 }
@@ -146,7 +152,7 @@ async function run(){
   if(!ctx){ctx=new AudioContext({sampleRate:44100});master=ctx.createGain();master.connect(ctx.destination)}
   await ctx.resume()
   if(version!==id)return
-  const keys=mode==='original'?['original']:tracks
+  const keys=mode==='original'?['original']:files
   status.textContent=keys.every(k=>buffers[k])?'':'Cargando audio…'
   const decoded=await Promise.all(keys.map(load))
   if(version!==id)return
@@ -155,16 +161,18 @@ async function run(){
   if(base>=duration)base=0
   start=ctx.currentTime+.035
   keys.forEach((k,i)=>{
-   const node=ctx.createBufferSource(),gain=ctx.createGain()
+   const node=ctx.createBufferSource()
+   const gain=k==='piano'?sources.get('other').gain:ctx.createGain()
    node.buffer=decoded[i]
    node.playbackRate.value=rate
    if(loop){node.loop=true;node.loopStart=loop[0];node.loopEnd=loop[1]}
-   node.connect(gain).connect(master)
+   node.connect(gain)
+   if(k!=='piano')gain.connect(master)
    sources.set(k,{node,gain})
    node.start(start,base)
   })
   playing=true
-  levels()
+  levels(true)
   status.textContent=rate===1?'':'La velocidad también cambia la afinación.'
  }catch(err){
   if(version===id){stop();status.textContent='Error al cargar el audio. Vuelve a pulsar reproducir.'}
@@ -249,9 +257,15 @@ $('#reset').onclick=()=>{
 }
 for(const el of all('.row input'))slider(el)
 volume()
+// Una guía viva compartida por la pestaña y el desplegable, sin duplicar ids ni eventos.
 function tab(id){
+ const words=$('#words'), rehearsal=$('#rehearsal')
+ if(words){
+  if(id==='mix')rehearsal.append(words)
+  else $('#mix').after(words)
+ }else rehearsal.hidden=true
  for(const el of all('.tabs button'))set(el,el.dataset.tab===id)
- for(const el of all('.panel'))el.hidden=el.id!==id
+ for(const el of all('.panel'))el.hidden=el.id!==id&&!(id==='mix'&&el===words)
  draw()
 }
 for(const el of all('.tabs button'))el.onclick=()=>openTab(el.dataset.tab)
@@ -596,7 +610,7 @@ function wave(canvas,key,t,color){
  const c=canvas.getContext('2d')
  c.setTransform(dpr,0,0,dpr,0,0)
  c.clearRect(0,0,w,h)
- const x=w*t/duration, main=key==='original',values=waves[key],n=Math.floor(w/(main?3.3:2.5))
+ const x=w*t/duration, main=key==='original',values=key==='other'?waves.otherGroup:waves[key],n=Math.floor(w/(main?3.3:2.5))
  for(let i=0;i<n;i++){
   const pos=i*w/n
   let peak=0
@@ -758,7 +772,20 @@ function toggleMenu(open){
  $('#sections').classList.toggle('open',open)
 }
 menu.onclick=()=>toggleMenu(menu.getAttribute('aria-expanded')!=='true')
-document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)})
+// Tras usar el ratón, Espacio controla la música. Al navegar con Tab
+// se mantiene la activación nativa del botón o desplegable enfocado.
+let pointerFocus=null
+document.addEventListener('pointerdown',e=>{pointerFocus=e.target.closest('button,summary,a')})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')toggleMenu(false)
+ if(e.key==='Tab')pointerFocus=null
+ if(e.code!=='Space'||e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+ if(e.target.isContentEditable||e.target.closest('textarea,select,input:not([type=range]),[role=textbox]'))return
+ const control=e.target.closest('button,summary,a')
+ if(control&&control!==pointerFocus&&!control.matches('[data-toggle],#play'))return
+ e.preventDefault()
+ if(!e.repeat)play.click()
+})
 for(const a of all('a[href^="#"]'))a.addEventListener('click',()=>{
  toggleMenu(false)
  if(location.hash===a.hash)showPage()
