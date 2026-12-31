@@ -98,7 +98,7 @@ h2+.jump{margin-top:22px}
  .poster h1{font-size:clamp(56px,17vw,86px);margin:18px 0}
  .poster p{margin-bottom:16px}
  .poster figure{margin-top:16px}
- .poster figcaption{font-size:clamp(10px,2.7vw,12px)}
+ .poster figcaption{flex-direction:column}
  .art img{width:135px}
  .poster .portlinks{font-size:13px;gap:12px}
  .brand{font-size:22px}.brand svg{width:33px}
