@@ -10,8 +10,8 @@ main{min-height:calc(100vh - var(--dock) - 154px)}
 #sections a[aria-current]{color:var(--red);font-weight:600}
 header{position:relative;z-index:3}
 .brand,.poster h1{text-transform:lowercase}
-.poster{background:var(--ink);color:var(--paper)}
-.poster .wrap{display:grid;grid-template-columns:40% 56%;gap:4%;align-items:center;padding:46px 0}
+.poster{background:#171b1c;color:var(--paper)}
+.poster .wrap{display:grid;grid-template-columns:46% 50%;gap:4%;align-items:center;padding:0 0 18px}
 .poster h1{font-size:clamp(62px,7.7vw,98px);font-weight:800;line-height:.83;letter-spacing:-.048em;margin:28px 0 26px -.04em;text-align:left}
 .poster .meta{color:inherit;justify-content:flex-start}
 .poster p{font-size:clamp(16px,1.42vw,20px);line-height:1.4;margin:0 0 24px}
@@ -22,6 +22,11 @@ figure{margin:0 0 28px}
 figure img{display:block;width:100%;height:auto}
 figcaption{font:12px/1.55 Menlo,monospace;color:var(--gray);margin-top:10px}
 .poster figure{margin:0}
+.poster figure>a{display:block}
+.poster img{mask-image:linear-gradient(to right,transparent,#000 6% 96%,transparent)}
+.portraits{align-items:center;background:#171b1c;padding:clamp(16px,3vw,40px);margin-bottom:40px}
+.portraits figure{margin:0}
+.portraits figcaption{color:var(--paper)}
 .poster figcaption{color:#dedcd6;display:flex;justify-content:space-between;flex-wrap:wrap;column-gap:10px}
 .record{display:block;width:190px;flex-shrink:0}
 .art img{width:min(100%,236px);margin:auto}
@@ -70,7 +75,7 @@ h2+.jump{margin-top:22px}
 .mixerLink{display:flex;padding:7px 0 7px 20px;border-left:1px solid #595750}
 @media(min-width:741px) and (max-width:1200px){
 
- .poster .wrap{padding:32px 0}
+ .poster .wrap{padding:24px 0}
 }
 @media(max-width:1050px){
  .brand{font-size:25px}.brand svg{width:38px}
@@ -92,7 +97,7 @@ h2+.jump{margin-top:22px}
  .poster .wrap{display:block;padding:28px 0 20px}
  .poster h1{font-size:clamp(56px,17vw,86px);margin:18px 0}
  .poster p{margin-bottom:16px}
- .poster figure{margin-top:22px}
+ .poster figure{margin-top:16px}
  .poster figcaption{font-size:clamp(10px,2.7vw,12px)}
  .art img{width:135px}
  .poster .portlinks{font-size:13px;gap:12px}
