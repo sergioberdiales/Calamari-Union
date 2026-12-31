@@ -6,6 +6,7 @@ import re
 import time
 from collections import Counter
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
@@ -20,10 +21,16 @@ def query(site, resource, **args):
     token = os.environ["GOATCOUNTER_STATS"]
     if not token:
         raise RuntimeError("Falta configurar GOATCOUNTER_STATS")
-    req = Request(url, headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+    req = Request(url, headers={"Authorization": "Bearer " + token.strip(), "Accept": "application/json", "User-Agent": "Calamari-Union statistics", "Content-Type": "application/json"})
     time.sleep(.35)
-    with urlopen(req, timeout=20) as res:
-        return json.load(res)
+    try:
+        with urlopen(req, timeout=20) as res:
+            return json.load(res)
+    except HTTPError as error:
+        # Only report a short, redacted diagnostic, never headers or full responses.
+        message = error.read(300).decode(errors="replace").replace(token.strip(), "[redacted]")
+        message = re.sub(r"[a-zA-Z0-9_-]{16,}", "[redacted]", message)
+        raise RuntimeError(f"{site} {resource} HTTP {error.code} {message!r}") from None
 
 
 def period(site, start, end, tracks):

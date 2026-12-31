@@ -1,6 +1,9 @@
 name: Visitas
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/resumen.py', '.github/workflows/visitas.yml']
   schedule:
     - cron: '17 * * * *'
 permissions:
