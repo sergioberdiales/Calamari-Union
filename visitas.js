@@ -2,7 +2,7 @@ import {member} from './zona.js'
 
 const sites={publico:'calamari-union',grupo:'calamari-union-grupo'}
 const preview=new URLSearchParams(location.search).get('vista')==='publica'
-const sections=new Set(['inicio','grupo','discografia','extranos','grabacion','diseno','archivo'])
+const sections=new Set(['inicio','grupo','discografia','letras','extranos','grabacion','diseno','archivo'])
 const music=new Set(['laboratorio','historia','letra','arpegio','analisis','habitacion-210'])
 const internal=new Set(['visitas','zona','cuaderno','notes','notas-grabacion','telaranas'])
 const host=location.hostname==='sergioberdiales.github.io'&&location.pathname.startsWith('/Calamari-Union/')

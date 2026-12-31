@@ -1,4 +1,4 @@
-import {visit,listen,mixer} from './visitas.js?v=2'
+import {visit,listen,mixer} from './visitas.js?v=3'
 import {showStats} from './panel.js'
 import {member,login,logout,watch} from './zona.js'
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
@@ -66,14 +66,14 @@ $('.progress span:last-child').textContent=$('#total').textContent
 for(const item of album){
  const name=String(item.track).padStart(2,'0')+'　'+item.title
  $('#choose').add(new Option(name,item.id,false,item.id===selected))
- for(const [target,view,detail] of [['#catalog','laboratorio',fmt(Math.round(item.duration))],['#notebooks','notes','Notas']]){
+ for(const [target,view,detail] of [['#catalog','laboratorio',fmt(Math.round(item.duration))],['#songbook','letra',''],['#notebooks','notes','Notas']]){
   const a=document.createElement('a'),span=document.createElement('span')
   a.className='jump'
   a.href=link(item.id,view)
-  span.textContent=detail+'　↗'
-  if(target==='#catalog'){
+  span.textContent=detail?detail+'　↗':'↗'
+  if(target!=='#notebooks'){
    const number=document.createElement('code')
-   number.textContent='#'+String(item.track).padStart(2,'0')+'#'
+   number.textContent=String(item.track).padStart(2,'0')
    a.append(number,item.title,span)
   }else a.append(name,span)
   $(target).append(a)
@@ -81,7 +81,7 @@ for(const item of album){
 }
 $('#choose').onchange=e=>location.assign(link(e.target.value,'laboratorio'))
 if(!first){
- for(const a of all('.feature a:not([href="#extranos"]),a[href="#historia"],a[href="#letra"],[data-page=archivo] a[href="#analisis"]')){
+ for(const a of all('a[href="#historia"],[data-page=archivo] a[href="#analisis"]')){
   a.href=link(pilot,a.hash.slice(1))
  }
  $('.playing').href='#laboratorio'
@@ -875,7 +875,7 @@ function showPage(){
  const isSong=Object.hasOwn(routes,key)
  const page=isSong?'tema':pages.some(p=>p.dataset.page===key)?key:'inicio'
  for(const el of pages)el.hidden=el.dataset.page!==page
- const active=restricted.includes(key)?'zona':key==='laboratorio'?'laboratorio':['tema','extranos','grabacion','diseno'].includes(page)?'discografia':page
+ const active=restricted.includes(key)?'zona':['letra','arpegio'].includes(key)?'letras':key==='laboratorio'?'laboratorio':['tema','extranos','grabacion','diseno'].includes(page)?'discografia':page
  for(const a of all('#sections a')){
   if(a.hash==='#'+active)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')

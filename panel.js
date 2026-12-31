@@ -1,6 +1,6 @@
 const root=document.querySelector('[data-page="visitas"]')
 const get=id=>root.querySelector('#'+id)
-const labels={inicio:'Portada',grupo:'El grupo',discografia:'Discografía',extranos:'Extraños',grabacion:'Grabación',diseno:'Diseño y fotografías',archivo:'Archivo',laboratorio:'Laboratorio',historia:'Historia',letra:'Letra',arpegio:'Arpegio',analisis:'Análisis','habitacion-210':'Habitación 210',zona:'Zona Calamari',cuaderno:'Cuaderno',notes:'Notas','notas-grabacion':'Cuaderno de estudio',telaranas:'Telarañas',visitas:'Visitas'}
+const labels={inicio:'Portada',grupo:'El grupo',discografia:'Discografía',letras:'Letras y acordes',extranos:'Extraños',grabacion:'Grabación',diseno:'Diseño y fotografías',archivo:'Archivo',laboratorio:'Laboratorio',historia:'Historia',letra:'Letra',arpegio:'Arpegio',analisis:'Análisis','habitacion-210':'Habitación 210',zona:'Zona Calamari',cuaderno:'Cuaderno',notes:'Notas','notas-grabacion':'Cuaderno de estudio',telaranas:'Telarañas',visitas:'Visitas'}
 const regions=new Intl.DisplayNames(['es'],{type:'region'})
 const number=n=>n.toLocaleString('es-ES')
 const sum=map=>Object.values(map).reduce((a,b)=>a+b,0)

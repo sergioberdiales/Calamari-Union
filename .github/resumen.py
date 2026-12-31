@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 
 MADRID = ZoneInfo("Europe/Madrid")
 SITES = {"publico": "calamari-union", "grupo": "calamari-union-grupo"}
-SECTIONS = set("inicio grupo discografia extranos grabacion diseno archivo laboratorio historia letra arpegio analisis habitacion-210 visitas zona cuaderno notes notas-grabacion telaranas".split())
+SECTIONS = set("inicio grupo discografia letras extranos grabacion diseno archivo laboratorio historia letra arpegio analisis habitacion-210 visitas zona cuaderno notes notas-grabacion telaranas".split())
 
 
 def query(site, resource, **args):

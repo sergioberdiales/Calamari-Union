@@ -10,13 +10,13 @@
 <meta property="og:description" content="Desde Gijón. La historia del grupo, sus grabaciones y un laboratorio para escuchar cada instrumento.">
 <title>Calamari Union · Archivo musical</title>
 <link rel="stylesheet" href="estilo.css?v=4">
-<link rel="stylesheet" href="archivo.css?v=20">
+<link rel="stylesheet" href="archivo.css?v=21">
 <body>
 <header><div class="wrap">
 <a class="brand" href="#inicio"><svg width="48" height="38" viewBox="0 0 48 38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"><path d="M3 19v3m6-11v16m6-22v28m6-23v18m6-24v30m6-24v18m6-14v10m6-7v4"/></g></svg>Calamari Union</a>
 <button id="menu" aria-expanded="false" aria-controls="sections">Menú <span>☰</span></button>
 <nav id="sections" aria-label="Principal">
-<a href="#inicio">Portada</a><a href="#grupo">El grupo</a><a href="#discografia">Discografía</a><a href="#laboratorio">Laboratorio</a><a href="#archivo">Archivo</a><a href="#zona" data-member hidden>Zona Calamari</a>
+<a href="#inicio">Portada</a><a href="#discografia">Discografía</a><a href="#letras">Letras y acordes</a><a href="#laboratorio">Laboratorio</a><a href="#grupo">El grupo</a><a href="#archivo">Archivo</a><a href="#zona" data-member hidden>Zona Calamari</a>
 </nav>
 </div></header>
 <main>
@@ -27,24 +27,23 @@
 <div class="meta"><i></i>Gijón, Asturias</div>
 <h1>Calamari<br>Union</h1>
 <p>Cinco músicos y una historia<br>que empezó a principios de los noventa.</p>
-<div class="portlinks"><button class="listen" data-toggle>Escuchar ahora</button><div class="more"><a href="#grupo">Conocer al grupo ↗</a><a href="#extranos">Disco completo ↗</a></div></div></div>
+<div class="portlinks"><button class="listen" data-toggle>Escuchar ahora</button><a href="#extranos">Disco completo ↗</a></div></div>
 <figure><a href="#diseno"><img src="bajo-cd.jpg" width="1412" height="1404" alt="Retrato en rojo de Calamari Union. Ver el diseño y las fotografías de Extraños" fetchpriority="high"></a>
 <figcaption><span>Diseño: Gonzzo.</span> <span>Fotografías: Luis Mediavilla.</span></figcaption></figure>
 </div></div>
-<div class="wrap">
-<div class="feature">
-<a href="#habitacion-210" class="sleeve"><img src="extranos.jpg" alt="Habitación 210"></a>
-<div><div class="meta">Canción destacada</div><h2><a href="#habitacion-210">Habitación 210</a></h2>
-<p><a href="#extranos">Extraños</a> · #11# · 4:19</p></div>
-<a class="explore" href="#laboratorio" data-i="mix">Abrir laboratorio <span>↗</span></a>
-</div>
-<a class="jump" href="#diseno">Diseño y fotografías de Extraños <span>↗</span></a>
-<div class="indexlist">
-<a href="#grabacion"><small>La grabación de Extraños</small><h2>De Gijón a Cádiz ↗</h2><p>Dos estudios en noviembre de 2002 y Paco Loco en la producción.</p></a>
-<a href="#historia"><small>Historia de una canción</small><h2>Una voz en francés ↗</h2><p>Cómo la lectura de Camille llegó a «Habitación 210».</p></a>
-<a href="#archivo"><small>Archivo musical</small><h2>Documentos ↗</h2><p>Las canciones, los testimonios y las fotografías de Extraños.</p></a>
-</div>
-</div>
+<nav class="wrap directory" aria-label="Explorar Calamari Union">
+<a href="#discografia" data-i="disc"><strong>Discografía</strong><span>Escucha las doce canciones de «Extraños».</span></a>
+<a href="#letras" data-i="guitar"><strong>Letras y acordes</strong><span>Elige una canción para tocarla o cantarla.</span></a>
+<a href="#laboratorio" data-i="mix"><strong>Laboratorio</strong><span>Aísla la voz o los instrumentos y ensaya a tu ritmo.</span></a>
+<a href="#grupo" data-i="users"><strong>El grupo</strong><span>De los primeros conciertos en Gijón al disco.</span></a>
+<a href="#archivo" data-i="book"><strong>Archivo</strong><span>Fotos, diseño del disco y recuerdos de la grabación.</span></a>
+</nav>
+</section>
+<section class="wrap spread" data-page="letras" hidden>
+<div class="meta">Extraños · 2002</div>
+<h1>Letras y acordes</h1>
+<p>Elige una canción. Puedes cambiar la notación u ocultar los acordes para leer solo la letra.</p>
+<div id="songbook"></div>
 </section>
 <section class="wrap spread" data-page="grupo" hidden>
 <div class="meta">Gijón · Asturias</div><h1>El grupo</h1>
@@ -73,13 +72,13 @@
 </section>
 <section class="wrap spread" data-page="extranos" hidden>
 <a class="meta" href="#discografia">← Discografía</a><h1>Extraños</h1>
+<p>Elige una canción para escucharla en el laboratorio o consulta las <a href="#letras"><u>letras y acordes</u></a>.</p>
+<div id="catalog"></div>
 <div class="columnas"><article>
 <p class="intro">El primer disco de Calamari Union nació de un concurso de maquetas. El premio les permitió entrar en el estudio con Paco Loco y grabar un LP de doce canciones.</p>
 <a class="session-link" href="#grabacion"><small>Noviembre de 2002</small><strong>La grabación de Extraños ↗</strong>De Mundo Sonoro en Gijón a Odds Sur en El Puerto de Santa María.</a>
 <a class="session-link" href="#diseno"><small>Gonzzo · Luis Mediavilla</small><strong>Diseño y fotografías ↗</strong>La cubierta, el libreto y los reflejos de Gijón.</a>
 </article><aside><h2>Créditos</h2><dl><dt>Grupo</dt><dd>Calamari Union</dd><dt>Producción y mezcla</dt><dd>Paco Loco</dd><dt>Fotografías</dt><dd>Luis Mediavilla</dd><dt>Diseño del disco</dt><dd>Gonzzo</dd><dt>Sello</dt><dd>Norte Sur Records</dd><dt>Referencia</dt><dd>NS2028</dd></dl></aside></div>
-<h2>Canciones en el archivo</h2>
-<p class="hint">Elige una canción para escuchar la mezcla o trabajar con los cinco canales de la mesa.</p><div id="catalog"></div>
 </section>
 <section class="wrap spread artwork" data-page="diseno" hidden>
 <a class="meta" href="#extranos">← Extraños</a>
@@ -157,7 +156,7 @@
 <a class="jump" href="#diseno">Diseño y fotografías de Extraños <span>↗</span></a>
 <a class="jump" href="#grabacion">La grabación de Extraños · Gijón y Cádiz <span>↗</span></a>
 <a class="jump" href="#extranos">Extraños · Las doce canciones <span>↗</span></a>
-<a class="jump" href="#letra">Letra y acordes · Habitación 210 <span>↗</span></a>
+<a class="jump" href="#letras">Letras y acordes de Extraños <span>↗</span></a>
 <a class="jump" href="#analisis">Análisis · Espectrograma y evolución del pulso <span>↗</span></a>
 <a class="jump" href="#historia">Testimonio · La habitación de Angers <span>↗</span></a>
 <p class="hint">Fotografías de Luis Mediavilla en <a href="#diseno">Diseño y fotografías de Extraños</a>, <a href="#grupo">El grupo</a> y <a href="#grabacion">La grabación de Extraños</a>.</p>
@@ -242,7 +241,7 @@
 <p class="hint">Pistas estimadas con IA. «Otros» reúne las dos salidas que el modelo no asignó a voces, guitarras, bajo o batería. Puede haber filtraciones entre canales.</p>
 <details id="rehearsal"><summary>Letra y acordes</summary></details>
 </section>
-<section class="panel" hidden id="words"><h2>Letra</h2><p class="hint">Pulsa una estrofa para escucharla. Los tiempos son aproximados.</p><div id="lyrics"></div>
+<section class="panel" hidden id="words"><a class="meta" href="#letras">← Todas las canciones</a><h2>Letra</h2><p class="hint">Pulsa una estrofa para escucharla. Los tiempos son aproximados.</p><div id="lyrics"></div>
 <section id="arpegio" hidden aria-labelledby="arpTitle">
 <div class="meta">Guitarra · Afinación estándar</div>
 <h2 id="arpTitle">Introducción en dobles notas</h2>
@@ -292,7 +291,7 @@
 <p id="noteState" role="status" class="hint"></p>
 </div></div></section>
 </section></main>
-<details class="wrap hint" data-stats hidden><summary>Estadísticas de visitas</summary>
+<details class="wrap hint" data-stats hidden><summary>Cómo contamos las visitas</summary>
 <p>Usamos <a href="https://www.goatcounter.com/help/sessions" rel="noreferrer">GoatCounter</a> para medir visitas, escuchas de diez segundos y uso de la mesa. El servicio utiliza temporalmente la IP y datos del navegador para estimar sesiones sin cookies. Separamos las visitas con sesión iniciada y sus vistas previas de las públicas. Los identificadores de usuario, las claves y los textos de las notas quedan fuera del recuento.</p></details>
 <footer class="wrap">Calamari Union · Gijón, Asturias<a href="#zona">Zona Calamari ↗</a></footer>
 <aside id="dock" aria-label="Reproductor persistente">
@@ -304,5 +303,5 @@
 <a class="mixerLink" href="#laboratorio" aria-label="Ir a la mesa de mezclas"></a>
 </div>
 </aside>
-<script type="module" src="app.js?v=25"></script>
+<script type="module" src="app.js?v=26"></script>
 </body></html>
