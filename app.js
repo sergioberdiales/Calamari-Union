@@ -1,3 +1,4 @@
+import {dashboards,visit,listen,mixer} from './visitas.js'
 import {member,login,logout,watch} from './zona.js'
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
 const paths={
@@ -109,7 +110,17 @@ function time(){
  return Math.min(t,duration)
 }
 function section(t){return sections.reduce((a,[s],i)=>s<=t?i:a,0)}
+let measured=0
+function measure(){
+ if(!playing)return
+ const now=ctx.currentTime
+ if(now>measured){
+  listen(now-measured,selected)
+  measured=now
+ }
+}
 function stop(){
+ measure()
  for(const {node} of sources.values())node.stop()
  sources.clear()
  playing=false
@@ -174,6 +185,7 @@ async function run(){
    sources.set(k,{node,gain})
    node.start(start,base)
   })
+  measured=start
   playing=true
   levels(true)
   status.textContent=rate===1?'':'La velocidad también cambia la afinación.'
@@ -247,6 +259,7 @@ for(const k of tracks){
  function adjust(){if(mode!=='stems')change('stems');levels()}
  for(const b of el.querySelectorAll('button'))b.onclick=()=>{
   set(b,!pressed(b))
+  if(pressed(b))mixer(selected)
   if(pressed(b))set(el.querySelector(b.className==='mute'?'.solo':'.mute'),false)
   adjust()
  }
@@ -641,6 +654,7 @@ function draw(){
 }
 function tick(){
  if(playing){
+  measure()
   if(time()>=duration)pause()
   draw()
  }
@@ -810,6 +824,7 @@ function openTab(id){
  else location.hash=hash
 }
 const restricted=['cuaderno','notes','notas-grabacion']
+dashboards()
 const access=$('#access')
 access.onsubmit=async e=>{
  e.preventDefault()
@@ -854,6 +869,8 @@ function showPage(){
   request++
  }
 
+ measure()
+ visit(key,selected)
  const isSong=Object.hasOwn(routes,key)
  const page=isSong?'tema':pages.some(p=>p.dataset.page===key)?key:'inicio'
  for(const el of pages)el.hidden=el.dataset.page!==page

@@ -111,6 +111,7 @@ label{display:flex;align-items:center;margin-left:auto;gap:6px;cursor:pointer;mi
 </div>
 </main>
 <script type="module">
+import {visit} from '../visitas.js'
 import {member,watch} from '../zona.js'
 function check(){
  if(member())return true
@@ -120,6 +121,7 @@ function check(){
 }
 watch(check)
 if(check()){
+ visit('telaranas')
  document.body.hidden=false
  const script=document.createElement('script')
  script.src='comparar.js?v=4'
