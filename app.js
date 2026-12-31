@@ -798,7 +798,7 @@ function showPage(){
  const isSong=Object.hasOwn(routes,key)
  const page=isSong?'tema':pages.some(p=>p.dataset.page===key)?key:'inicio'
  for(const el of pages)el.hidden=el.dataset.page!==page
- const active=['notes','notas-grabacion'].includes(key)?'cuaderno':key==='laboratorio'?'laboratorio':['tema','extranos','grabacion'].includes(page)?'discografia':page
+ const active=['notes','notas-grabacion'].includes(key)?'cuaderno':key==='laboratorio'?'laboratorio':['tema','extranos','grabacion','diseno'].includes(page)?'discografia':page
  for(const a of all('#sections a')){
   if(a.hash==='#'+active)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
