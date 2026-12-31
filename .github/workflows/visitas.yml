@@ -1,0 +1,36 @@
+name: Visitas
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: write
+concurrency: visitas
+jobs:
+  actualizar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /album.json
+            /.github/resumen.py
+      - name: Preparar resúmenes de los dos públicos
+        env:
+          GOATCOUNTER_STATS: ${{ secrets.GOATCOUNTER_STATS }}
+        run: python3 .github/resumen.py
+      - name: Publicar solo el resumen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin refs/heads/visitas >/dev/null; then
+            git fetch --depth=1 origin refs/heads/visitas
+            parent="-p $(git rev-parse FETCH_HEAD)"
+          fi
+          blob=$(git hash-object -w resumen.json)
+          tree=$(printf '100644 blob %s\tresumen.json\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" ${parent:-} -m "Actualizar visitas")
+          git push origin "$commit:refs/heads/visitas"
