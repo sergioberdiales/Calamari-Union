@@ -32,7 +32,7 @@ def query(site, resource, **args):
 
 def period(site, start, end, tracks):
     dates = dict(start=start.isoformat(), end=end.isoformat())
-    pages = []
+    days = Counter()
     sections, plays, desk = Counter(), Counter(), Counter()
     excluded = []
     preview = 0
@@ -49,23 +49,21 @@ def period(site, start, end, tracks):
             if len(path) == 2 and path[1] in tracks and path[0] in ("escucha", "mesa"):
                 (plays if path[0] == "escucha" else desk)[path[1]] += count
             elif path and path[0] in SECTIONS and not hit.get("event"):
-                pages.append(hit["path_id"])
+                for row in hit.get("stats") or []:
+                    days[row["day"][:10]] += row["daily"]
                 sections[path[0]] += count
         if not data.get("more"):
             break
         if not data.get("hits") or len(excluded) != len(set(excluded)) or len(excluded) > 500:
             raise RuntimeError("Paginación incompleta")
-    if not pages:
-        return dict(visits=0, days={}, countries={}, sections=sections, plays=plays, desk=desk, preview=preview)
-    dates["include_paths"] = pages
-    total = query(site, "total", **dates)
-    days = {row["day"][:10]: row["daily"] for row in total.get("stats") or []}
+    if sum(days.values()) != sum(sections.values()):
+        raise RuntimeError("El desglose diario no coincide con las secciones")
     places = query(site, "locations", **dates, limit=100)
     countries = Counter()
     for row in places.get("stats") or []:
         code = str(row.get("id", "")).upper().split("-")[0]
         countries[code if re.fullmatch("[A-Z]{2}", code) else "ZZ"] += row["count"]
-    return dict(visits=total["total"], days=days, countries=countries, sections=sections,
+    return dict(visits=sum(sections.values()), days=days, countries=countries, sections=sections,
                 plays=plays, desk=desk, preview=preview)
 
 

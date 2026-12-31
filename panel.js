@@ -65,7 +65,7 @@ function render(){
   ranking('Canciones escuchadas',data.plays,title),
   ranking('Uso de la mesa',data.desk,title),
   ranking('Secciones',data.sections,id=>labels[id]||id),
-  ranking('Países',data.countries,id=>id==='ZZ'?'Sin identificar':regions.of(id)))
+  ranking('Actividad por país',data.countries,id=>id==='ZZ'?'Sin identificar':regions.of(id)))
  get('previewCount').textContent=audience==='grupo'?'El grupo incluye las vistas previas de la web pública ('+number(data.preview)+').':''
  get('summary').hidden=false
 }
@@ -83,7 +83,7 @@ export async function showStats(album){
  titles=new Map(album.map(t=>[t.id,t.title]))
  get('statsStatus').textContent='Consultando visitas…'
  try{
-  const res=await fetch('https://raw.githubusercontent.com/sergioberdiales/Calamari-Union/visitas/resumen.json',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-cache'})
+  const res=await fetch('https://raw.githubusercontent.com/sergioberdiales/Calamari-Union/visitas/resumen.json?v='+Math.floor(Date.now()/300000),{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-cache'})
   if(!res.ok)throw Error()
   report=await res.json()
   render()
