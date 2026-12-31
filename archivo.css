@@ -336,7 +336,6 @@ h2+.jump{margin-top:22px}
 .directory span{grid-row:3;grid-column:1/-1;color:var(--gray);font:400 16px/1.4 "Helvetica Neue",Arial,sans-serif}
 .directory a::after{content:"↗";color:var(--red);font-size:17px}
 #songbook,#catalog{margin:28px 0 42px}
-.wrap[data-stats]{margin-inline:auto}
 #songbook code{color:var(--red)}
 #words>a.meta{justify-content:flex-start;margin-bottom:18px}
 @media(max-width:1100px){

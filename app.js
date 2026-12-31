@@ -825,7 +825,6 @@ function openTab(id){
  else location.hash=hash
 }
 const restricted=['cuaderno','notes','notas-grabacion','visitas']
-$('[data-stats]').hidden=false
 const access=$('#access')
 access.onsubmit=async e=>{
  e.preventDefault()
